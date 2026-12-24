@@ -1,0 +1,25 @@
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset
+dataset/
+
+# Trained models
+models/
+*.keras
+*.h5
+*.pkl
+
+# Temporary files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.*
