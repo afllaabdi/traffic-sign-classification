@@ -1,64 +1,64 @@
-# SIGNIFY — Traffic Sign Intelligence
+# SIGNIFY — Kecerdasan Rambu Lalu Lintas
 
-SIGNIFY is a machine-learning web application for classifying Indonesian traffic signs from three GTSRB classes: **Speed Limit 30 km/h**, **Speed Limit 50 km/h**, and **Yield**. It compares a Custom CNN trained from scratch with an ImageNet-pretrained MobileNetV2, supports Original and Augmented training scenarios, and serves all four saved models through a FastAPI backend and a Next.js dashboard.
+SIGNIFY adalah aplikasi web machine learning untuk mengklasifikasikan rambu lalu lintas Indonesia dari tiga kelas GTSRB: **Speed Limit 30 km/h**, **Speed Limit 50 km/h**, dan **Yield**. Aplikasi ini membandingkan Custom CNN yang dilatih dari awal dengan MobileNetV2 yang telah dipretrain pada ImageNet, mendukung skenario pelatihan Original dan Augmented, serta menyajikan keempat model yang tersimpan melalui backend FastAPI dan dashboard Next.js.
 
-The project combines a multi-model classification API, a Google MobileNetV2 ImageNet pre-filter, and a per-model Hybrid OOD detector. Models are selected at runtime without restarting the backend. No training is performed by the application.
+Proyek ini menggabungkan API klasifikasi multi-model, pre-filter ImageNet Google MobileNetV2, dan detektor Hybrid OOD per model. Model dipilih saat runtime tanpa perlu me-restart backend. Aplikasi tidak melakukan pelatihan.
 
-**Documentation:** [Methodology](docs/methodology.md) · [Model Evaluation](docs/model_evaluation.md) · [System Architecture](docs/system_architecture.md) · [Screenshot Checklist](docs/screenshots/README.md)
+**Dokumentasi:** [Metodologi](docs/methodology.md) · [Evaluasi Model](docs/model_evaluation.md) · [Arsitektur Sistem](docs/system_architecture.md) · [Daftar Periksa Tangkapan Layar](docs/screenshots/README.md)
 
 ---
 
-## 1. Project Overview
+## 1. Ringkasan Proyek
 
-- **Problem:** classify traffic-sign images into three selected GTSRB classes.
-- **Approach:** compare a from-scratch Custom CNN and a frozen MobileNetV2 base, each trained on original and augmented data.
-- **Serving:** FastAPI provides model selection, prediction, pre-filter, and OOD diagnostics; Next.js provides Recognition Studio, Model Analytics, and Dataset Explorer.
-- **Safety layers:** a 464-class ImageNet blacklist pre-filter and a Hybrid OOD detector using confidence, probability margin, and feature-space distance.
-- **Scope:** academic machine-learning project; all results are probabilistic and are not a substitute for production-grade traffic-sign recognition.
+- **Masalah:** mengklasifikasikan gambar rambu lalu lintas ke dalam tiga kelas GTSRB yang dipilih.
+- **Pendekatan:** membandingkan Custom CNN dari awal dan basis MobileNetV2 yang dibekukan, masing-masing dilatih dengan data original dan augmented.
+- **Penyajian:** FastAPI menyediakan pemilihan model, prediksi, pre-filter, dan diagnostik OOD; Next.js menyediakan Recognition Studio, Model Analytics, dan Dataset Explorer.
+- **Lapisan pengaman:** pre-filter blacklist ImageNet 464 kelas dan detektor Hybrid OOD yang menggunakan confidence, probability margin, dan feature-space distance.
+- **Cakupan:** proyek machine learning akademik; semua hasil bersifat probabilistik dan bukan pengganti pengenalan rambu lalu lintas tingkat produksi.
 
-## 2. Key Features
+## 2. Fitur Utama
 
-- Four selectable models: `custom_cnn_original`, `custom_cnn_augmented`, `mobilenetv2_original`, and `mobilenetv2_augmented`.
-- Lazy model loading and per-model caching; switching models does not require a backend restart.
-- Google MobileNetV2 ImageNet pre-filter that rejects clearly non-sign objects before classification.
-- Hybrid OOD detection with per-model calibration, SHA256 validation, and no cross-model calibration fallback.
-- Per-model calibration and evaluation scripts.
-- Interactive Recognition Studio with model cards, probabilities, filter diagnostics, and OOD diagnostics.
-- Model Analytics page with actual metrics, training curves, and confusion matrices.
-- Dataset Explorer with split distribution and class counts.
-- Local development configuration with documented environment variables and Git LFS storage for `.keras` files.
+- Empat model yang dapat dipilih: `custom_cnn_original`, `custom_cnn_augmented`, `mobilenetv2_original`, dan `mobilenetv2_augmented`.
+- Pemuatan model secara lazy dan caching per model; pergantian model tidak memerlukan restart backend.
+- Pre-filter ImageNet Google MobileNetV2 yang menolak objek yang jelas bukan rambu sebelum klasifikasi.
+- Deteksi Hybrid OOD dengan kalibrasi per model, validasi SHA256, dan tanpa fallback ke kalibrasi model lain.
+- Skrip kalibrasi dan evaluasi per model.
+- Recognition Studio interaktif dengan kartu model, probabilitas, diagnostik filter, dan diagnostik OOD.
+- Halaman Model Analytics dengan metrik aktual, kurva pelatihan, dan confusion matrix.
+- Dataset Explorer dengan distribusi split dan jumlah kelas.
+- Konfigurasi pengembangan lokal dengan variabel environment yang terdokumentasi dan penyimpanan Git LFS untuk file `.keras`.
 
-## 3. Live Demo / Screenshots
+## 3. Demo Langsung / Tangkapan Layar
 
-No public deployment or live demo URL is currently available; the project runs locally. Screenshots are also **not included yet**. The required captures and workflow are listed in [docs/screenshots/README.md](docs/screenshots/README.md).
+Belum tersedia deployment publik atau URL demo langsung; proyek dijalankan secara lokal. Tangkapan layar juga **belum disertakan**. Tangkapan yang diperlukan dan alur kerjanya tercantum di [docs/screenshots/README.md](docs/screenshots/README.md).
 
-| # | Screenshot | Page / State | Status |
+| # | Tangkapan Layar | Halaman / Status | Status |
 |---:|---|---|---|
-| 1 | `01-overview.png` | `/` Overview dashboard | Not included |
-| 2 | `02-recognition-result.png` | `/recognition-studio` known-sign result | Not included |
-| 3 | `03-unknown-ood.png` | `/recognition-studio` unknown/OOD rejection | Not included |
-| 4 | `04-model-analytics.png` | `/model-analytics` metrics and confusion matrix | Not included |
-| 5 | `05-dataset-explorer.png` | `/dataset-explorer` dataset distribution | Not included |
-| 6 | `06-api-docs.png` | FastAPI `/docs` | Not included |
+| 1 | `01-overview.png` | Dashboard `/` Overview | Belum disertakan |
+| 2 | `02-recognition-result.png` | Hasil rambu yang dikenal di `/recognition-studio` | Belum disertakan |
+| 3 | `03-unknown-ood.png` | Penolakan unknown/OOD di `/recognition-studio` | Belum disertakan |
+| 4 | `04-model-analytics.png` | Metrik dan confusion matrix di `/model-analytics` | Belum disertakan |
+| 5 | `05-dataset-explorer.png` | Distribusi dataset di `/dataset-explorer` | Belum disertakan |
+| 6 | `06-api-docs.png` | `/docs` FastAPI | Belum disertakan |
 
 ## 4. Dataset
 
-The project uses the **German Traffic Sign Recognition Benchmark (GTSRB)** from Kaggle:
+Proyek menggunakan **German Traffic Sign Recognition Benchmark (GTSRB)** dari Kaggle:
 
 ```text
 meowmeowmeowmeowmeow/gtsrb-german-traffic-sign
 ```
 
-Images are taken from the GTSRB `Train` directory for three classes and split by the project. Download is handled by [`download_dataset.ipynb`](download_dataset.ipynb).
+Gambar diambil dari direktori `Train` GTSRB untuk tiga kelas dan dibagi oleh proyek. Pengunduhan ditangani oleh [`download_dataset.ipynb`](download_dataset.ipynb).
 
-| GTSRB Class ID | Class | Model Label | Total Images |
+| ID Kelas GTSRB | Kelas | Label Model | Total Gambar |
 |---:|---|---|---:|
 | 1 | Speed Limit 30 km/h | 0 | 2,220 |
 | 2 | Speed Limit 50 km/h | 1 | 2,250 |
 | 13 | Yield | 2 | 2,160 |
 | | **Total** | | **6,630** |
 
-Stratified split with `random_state=42`:
+Split terstratifikasi dengan `random_state=42`:
 
 | Split | Total | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|---:|
@@ -66,67 +66,67 @@ Stratified split with `random_state=42`:
 | Validation | 994 | 333 | 337 | 324 |
 | Testing | 995 | 333 | 338 | 324 |
 
-The preprocessing notebook verifies that the splits do not overlap and that all listed images exist. See [Methodology](docs/methodology.md) for details.
+Notebook preprocessing memverifikasi bahwa split tidak tumpang tindih dan semua gambar yang tercantum ada. Lihat [Metodologi](docs/methodology.md) untuk detailnya.
 
-## 5. Data Preprocessing
+## 5. Preprocessing Data
 
-All models use the same external preprocessing:
+Semua model menggunakan preprocessing eksternal yang sama:
 
-1. Open the image and convert it to RGB.
-2. Resize to `96 × 96` pixels with `PIL.Image.Resampling.LANCZOS`.
-3. Convert to a `float32` NumPy array.
-4. Normalize with `image / 255.0` to the `[0, 1]` range.
+1. Buka gambar dan konversi ke RGB.
+2. Resize ke `96 × 96` piksel dengan `PIL.Image.Resampling.LANCZOS`.
+3. Konversi ke array NumPy `float32`.
+4. Normalisasi dengan `image / 255.0` ke rentang `[0, 1]`.
 
-The model input shape is `(96, 96, 3)`.
+Bentuk input model adalah `(96, 96, 3)`.
 
-**MobileNetV2 note:** the saved MobileNetV2 models already include `Lambda(preprocess_input)(inputs * 255.0)` inside the model. The API therefore sends normalized `[0, 1]` images and does **not** apply `mobilenet_v2.preprocess_input` again, avoiding double preprocessing.
+**Catatan MobileNetV2:** model MobileNetV2 yang tersimpan sudah menyertakan `Lambda(preprocess_input)(inputs * 255.0)` di dalam model. Karena itu, API mengirim gambar yang sudah dinormalisasi `[0, 1]` dan **tidak** menerapkan `mobilenet_v2.preprocess_input` lagi, sehingga mencegah preprocessing ganda.
 
-## 6. Data Augmentation
+## 6. Augmentasi Data
 
-Training augmentations use `ImageDataGenerator` and are applied only to the training split:
+Augmentasi pelatihan menggunakan `ImageDataGenerator` dan hanya diterapkan pada split pelatihan:
 
-| Parameter | Value |
+| Parameter | Nilai |
 |---|---:|
-| `rotation_range` | 8 degrees |
+| `rotation_range` | 8 derajat |
 | `width_shift_range` | 0.08 |
 | `height_shift_range` | 0.08 |
 | `zoom_range` | 0.10 |
 | `fill_mode` | `nearest` |
 
-Validation and testing images are not augmented. See [Methodology](docs/methodology.md) for the experimental scenarios.
+Gambar validasi dan pengujian tidak diaugmentasi. Lihat [Metodologi](docs/methodology.md) untuk skenario eksperimen.
 
-## 7. Model Architectures
+## 7. Arsitektur Model
 
-| Model | Architecture | Input | Scenario | Parameters |
+| Model | Arsitektur | Input | Skenario | Parameter |
 |---|---|---|---|---:|
 | Custom CNN Original | Custom CNN | `96 × 96 × 3` | Original | 2,453,955 |
 | Custom CNN Augmented | Custom CNN | `96 × 96 × 3` | Augmented | 2,453,955 |
-| MobileNetV2 Original | Keras MobileNetV2 ImageNet base | `96 × 96 × 3` | Original | 2,422,339 |
-| MobileNetV2 Augmented | Keras MobileNetV2 ImageNet base | `96 × 96 × 3` | Augmented | 2,422,339 |
+| MobileNetV2 Original | Basis Keras MobileNetV2 ImageNet | `96 × 96 × 3` | Original | 2,422,339 |
+| MobileNetV2 Augmented | Basis Keras MobileNetV2 ImageNet | `96 × 96 × 3` | Augmented | 2,422,339 |
 
-**Custom CNN:** three convolution blocks (`Conv2D(32)`, `Conv2D(64)`, `Conv2D(128)`) with BatchNormalization and MaxPooling2D, followed by Flatten, `Dense(128, relu)`, `Dropout(0.5)`, and `Dense(3, softmax)`. It is trained from scratch.
+**Custom CNN:** tiga blok konvolusi (`Conv2D(32)`, `Conv2D(64)`, `Conv2D(128)`) dengan BatchNormalization dan MaxPooling2D, diikuti Flatten, `Dense(128, relu)`, `Dropout(0.5)`, dan `Dense(3, softmax)`. Model ini dilatih dari awal.
 
-**MobileNetV2:** ImageNet weights with `include_top=False`, alpha `1.0`, and frozen convolutional base. The classification head is GlobalAveragePooling2D → `Dense(128, relu)` → `Dropout(0.3)` → `Dense(3, softmax)`. The internal preprocessing layer is part of the saved model.
+**MobileNetV2:** bobot ImageNet dengan `include_top=False`, alpha `1.0`, dan basis konvolusi yang dibekukan. Head klasifikasi terdiri dari GlobalAveragePooling2D → `Dense(128, relu)` → `Dropout(0.3)` → `Dense(3, softmax)`. Layer preprocessing internal merupakan bagian dari model yang tersimpan.
 
-## 8. Training Process
+## 8. Proses Pelatihan
 
-Training was performed in [`03_custom_cnn.ipynb`](notebooks/src/03_custom_cnn.ipynb) and [`04_mobilenetv2.ipynb`](notebooks/src/04_mobilenetv2.ipynb). The recorded configuration is:
+Pelatihan dilakukan di [`03_custom_cnn.ipynb`](notebooks/src/03_custom_cnn.ipynb) dan [`04_mobilenetv2.ipynb`](notebooks/src/04_mobilenetv2.ipynb). Konfigurasi yang tercatat adalah:
 
-| Setting | Custom CNN | MobileNetV2 |
+| Pengaturan | Custom CNN | MobileNetV2 |
 |---|---|---|
 | Optimizer | Adam, learning rate `0.001` | Adam, learning rate `0.001` |
 | Loss | Sparse categorical cross-entropy | Sparse categorical cross-entropy |
 | Batch size | 32 | 32 |
-| Maximum epochs | 30 | 30 |
-| Early stopping | `val_loss`, patience 7, restore best weights | Same |
-| Learning-rate reduction | `val_loss`, factor 0.5, patience 3, min `1e-5` | Same |
-| Checkpoint | Best `val_loss` | Best `val_loss` |
+| Maksimum epoch | 30 | 30 |
+| Early stopping | `val_loss`, patience 7, restore best weights | Sama |
+| Pengurangan learning rate | `val_loss`, factor 0.5, patience 3, min `1e-5` | Sama |
+| Checkpoint | `val_loss` terbaik | `val_loss` terbaik |
 
-No training is executed by the running application. Saved `.keras` files are loaded by the backend.
+Aplikasi yang berjalan tidak menjalankan pelatihan. File `.keras` yang tersimpan dimuat oleh backend.
 
-## 9. Evaluation Results
+## 9. Hasil Evaluasi
 
-Actual evaluation on the 995-image test split:
+Evaluasi aktual pada split test 995 gambar:
 
 | Model | Accuracy | Precision | Recall | F1-Score |
 |---|---:|---:|---:|---:|
@@ -135,15 +135,15 @@ Actual evaluation on the 995-image test split:
 | MobileNetV2 Original | **97.29%** | 97.32% | 97.32% | 97.32% |
 | MobileNetV2 Augmented | **97.39%** | 97.46% | 97.41% | 97.42% |
 
-Precision, recall, and F1 are macro-averaged over the three classes. The source of truth for the application is [`results/model_evaluation.csv`](results/model_evaluation.csv); detailed discussion is in [Model Evaluation](docs/model_evaluation.md).
+Precision, recall, dan F1 dirata-ratakan secara makro untuk ketiga kelas. Sumber kebenaran untuk aplikasi adalah [`results/model_evaluation.csv`](results/model_evaluation.csv); pembahasan detail ada di [Evaluasi Model](docs/model_evaluation.md).
 
-## 10. Confusion Matrices
+## 10. Confusion Matrix
 
-Rows are actual classes; columns are predicted classes. Class order is Speed Limit 30, Speed Limit 50, Yield.
+Baris adalah kelas aktual; kolom adalah kelas prediksi. Urutan kelas adalah Speed Limit 30, Speed Limit 50, Yield.
 
 **Custom CNN Original**
 
-| Actual \ Predicted | Speed Limit 30 | Speed Limit 50 | Yield |
+| Aktual \ Prediksi | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|
 | Speed Limit 30 | 332 | 1 | 0 |
 | Speed Limit 50 | 0 | 338 | 0 |
@@ -151,7 +151,7 @@ Rows are actual classes; columns are predicted classes. Class order is Speed Lim
 
 **Custom CNN Augmented**
 
-| Actual \ Predicted | Speed Limit 30 | Speed Limit 50 | Yield |
+| Aktual \ Prediksi | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|
 | Speed Limit 30 | 332 | 1 | 0 |
 | Speed Limit 50 | 1 | 337 | 0 |
@@ -159,7 +159,7 @@ Rows are actual classes; columns are predicted classes. Class order is Speed Lim
 
 **MobileNetV2 Original**
 
-| Actual \ Predicted | Speed Limit 30 | Speed Limit 50 | Yield |
+| Aktual \ Prediksi | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|
 | Speed Limit 30 | 319 | 14 | 0 |
 | Speed Limit 50 | 13 | 325 | 0 |
@@ -167,86 +167,86 @@ Rows are actual classes; columns are predicted classes. Class order is Speed Lim
 
 **MobileNetV2 Augmented**
 
-| Actual \ Predicted | Speed Limit 30 | Speed Limit 50 | Yield |
+| Aktual \ Prediksi | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|
 | Speed Limit 30 | 314 | 19 | 0 |
 | Speed Limit 50 | 7 | 331 | 0 |
 | Yield | 0 | 0 | 324 |
 
-## 11. Analysis and Interpretation
+## 11. Analisis dan Interpretasi
 
-- **Yield is classified perfectly by all four models** on the test split.
-- **Errors occur between the two speed-limit classes**, which are visually similar at `96 × 96`.
-- **Custom CNN Original** is the best model on this split: only one Speed Limit 30 image is predicted as Speed Limit 50.
-- **Custom CNN Augmented** makes two errors and is 0.10 percentage points lower than Custom CNN Original.
-- **MobileNetV2 Original** makes 27 errors; **MobileNetV2 Augmented** makes 26 errors, a 0.10 percentage-point improvement.
-- MobileNetV2's lower result is consistent with a frozen ImageNet base and a small head on a three-class target dataset, while the Custom CNN is trained end-to-end.
+- **Yield diklasifikasikan dengan sempurna oleh keempat model** pada split test.
+- **Kesalahan terjadi antara kedua kelas batas kecepatan**, yang secara visual mirip pada `96 × 96`.
+- **Custom CNN Original** adalah model terbaik pada split ini: hanya satu gambar Speed Limit 30 yang diprediksi sebagai Speed Limit 50.
+- **Custom CNN Augmented** membuat dua kesalahan dan 0.10 poin persentase lebih rendah dibandingkan Custom CNN Original.
+- **MobileNetV2 Original** membuat 27 kesalahan; **MobileNetV2 Augmented** membuat 26 kesalahan, peningkatan 0.10 poin persentase.
+- Hasil MobileNetV2 yang lebih rendah konsisten dengan basis ImageNet yang dibekukan dan head kecil pada dataset target tiga kelas, sedangkan Custom CNN dilatih secara end-to-end.
 
-## 12. System Architecture
+## 12. Arsitektur Sistem
 
 ```mermaid
 flowchart LR
-    U[User Browser] --> F[Next.js Frontend]
-    F -->|GET /api/health| A[FastAPI Backend]
+    U[Browser Pengguna] --> F[Frontend Next.js]
+    F -->|GET /api/health| A[Backend FastAPI]
     F -->|GET /api/models| A
     F -->|GET /api/dataset| A
     F -->|POST /api/predict| A
-    A --> P[Google MobileNetV2 ImageNet Pre-Filter]
-    P -->|PASSED or UNAVAILABLE| R[Model Registry]
+    A --> P[Pre-Filter ImageNet Google MobileNetV2]
+    P -->|PASSED atau UNAVAILABLE| R[Registry Model]
     P -->|REJECTED| X[UNKNOWN, OOD SKIPPED]
-    R --> M[Selected Model + OOD Calibration]
-    M --> C[Preprocess: RGB, 96x96, LANCZOS, /255]
-    C --> I[Inference]
-    I --> O[Hybrid OOD Detection]
+    R --> M[Model Terpilih + Kalibrasi OOD]
+    M --> C[Preprocessing: RGB, 96x96, LANCZOS, /255]
+    C --> I[Inferensi]
+    I --> O[Deteksi Hybrid OOD]
     O --> A
     A --> F
 ```
 
-The frontend serves the Overview, Recognition Studio, Model Analytics, and Dataset Explorer pages. Model Analytics uses static evaluation data from `notebooks/frontend/src/data/evaluation.ts`; predictions come from the FastAPI backend. Full component and endpoint details are in [System Architecture](docs/system_architecture.md).
+Frontend menyajikan halaman Overview, Recognition Studio, Model Analytics, dan Dataset Explorer. Model Analytics menggunakan data evaluasi statis dari `notebooks/frontend/src/data/evaluation.ts`; prediksi berasal dari backend FastAPI. Detail lengkap komponen dan endpoint ada di [Arsitektur Sistem](docs/system_architecture.md).
 
-## 13. ImageNet Pre-Filter
+## 13. Pre-Filter ImageNet
 
-Implemented in `notebooks/backend/app/imagenet_filter.py`:
+Diimplementasikan di `notebooks/backend/app/imagenet_filter.py`:
 
-- Uses Keras MobileNetV2 with `weights="imagenet"`, `include_top=True`, loaded lazily once.
-- Input: RGB, `224 × 224` bilinear resize, then MobileNetV2 `preprocess_input`.
-- Has 464 blacklisted ImageNet class IDs covering foreign objects such as vehicles, animals, furniture, buildings, and household objects. Sign-related labels such as `street_sign`, `traffic_light`, and `parking_meter` are not blacklisted.
-- **Rejects only when** the top-1 ImageNet class is blacklisted **and** the total blocked-class probability mass is `>= IMAGENET_FILTER_THRESHOLD` (default `0.60`).
-- Status `PASSED`: continue to the selected model and Hybrid OOD.
-- Status `REJECTED`: return `status="UNKNOWN"`, `model_executed=false`, `ood_status="SKIPPED"`; the classifier is not executed.
-- Status `UNAVAILABLE`: if weights/cache are unavailable, continue with the selected model and report the filter failure.
-- Limitations: ImageNet has no generic `tire`, `horse`, or `car` label; it maps to nearest labels such as `car_wheel`, `sorrel`, and vehicle classes. The filter is not a replacement for Hybrid OOD.
+- Menggunakan Keras MobileNetV2 dengan `weights="imagenet"`, `include_top=True`, dimuat secara lazy satu kali.
+- Input: RGB, resize bilinear `224 × 224`, lalu `preprocess_input` MobileNetV2.
+- Memiliki 464 ID kelas ImageNet dalam blacklist yang mencakup objek asing seperti kendaraan, hewan, furnitur, bangunan, dan barang rumah tangga. Label terkait rambu seperti `street_sign`, `traffic_light`, dan `parking_meter` tidak dimasukkan ke blacklist.
+- **Menolak hanya jika** kelas ImageNet top-1 ada dalam blacklist **dan** total massa probabilitas kelas yang diblokir `>= IMAGENET_FILTER_THRESHOLD` (default `0.60`).
+- Status `PASSED`: lanjut ke model yang dipilih dan Hybrid OOD.
+- Status `REJECTED`: kembalikan `status="UNKNOWN"`, `model_executed=false`, `ood_status="SKIPPED"`; classifier tidak dijalankan.
+- Status `UNAVAILABLE`: jika bobot/cache tidak tersedia, lanjut dengan model yang dipilih dan laporkan kegagalan filter.
+- Keterbatasan: ImageNet tidak memiliki label generik `tire`, `horse`, atau `car`; objek dipetakan ke label terdekat seperti `car_wheel`, `sorrel`, dan kelas kendaraan. Filter ini bukan pengganti Hybrid OOD.
 
-## 14. Hybrid OOD Detection
+## 14. Deteksi Hybrid OOD
 
-Implemented in `notebooks/backend/app/ood.py`. A prediction is accepted only when all three conditions hold:
+Diimplementasikan di `notebooks/backend/app/ood.py`. Prediksi diterima hanya jika ketiga kondisi berikut terpenuhi:
 
-1. **Softmax confidence** is at least the calibrated confidence threshold (default `70%`).
-2. **Probability margin** between the top-1 and top-2 classes is at least the calibrated margin threshold (default `10` percentage points).
-3. **Feature-space distance** from a global-max-pooled feature vector to the predicted-class centroid is at most that class's calibrated threshold.
+1. **Softmax confidence** setidaknya sama dengan threshold confidence yang telah dikalibrasi (default `70%`).
+2. **Probability margin** antara kelas top-1 dan top-2 setidaknya sama dengan threshold margin yang telah dikalibrasi (default `10` poin persentase).
+3. **Feature-space distance** dari vektor fitur global-max-pooled ke centroid kelas yang diprediksi paling besar sama dengan threshold terkalibrasi kelas tersebut.
 
-Calibration uses training centroids and 95th-percentile validation feature distances. Each model has its own calibration artifact and feature layer:
+Kalibrasi menggunakan centroid pelatihan dan jarak fitur validasi persentil ke-95. Setiap model memiliki artefak kalibrasi dan feature layer sendiri:
 
-| Model | Calibration File | Feature Layer | Dimension |
+| Model | File Kalibrasi | Feature Layer | Dimensi |
 |---|---|---|---:|
 | Custom CNN Original | `ood_calibration_custom_cnn_original.json` | `max_pooling2d_11` | 128 |
 | Custom CNN Augmented | `ood_calibration_custom_cnn_augmented.json` | `max_pooling2d_14` | 128 |
 | MobileNetV2 Original | `ood_calibration_mobilenetv2_original.json` | `mobilenetv2_1.00_96` | 1280 |
 | MobileNetV2 Augmented | `ood_calibration_mobilenetv2_augmented.json` | `mobilenetv2_1.00_96` | 1280 |
 
-The backend validates model filename, model SHA256, and class order. It never falls back to another model's calibration. Missing calibration returns HTTP 503. OOD evaluation summaries are available in [Model Evaluation](docs/model_evaluation.md).
+Backend memvalidasi nama file model, SHA256 model, dan urutan kelas. Backend tidak pernah menggunakan kalibrasi model lain sebagai fallback. Kalibrasi yang hilang mengembalikan HTTP 503. Ringkasan evaluasi OOD tersedia di [Evaluasi Model](docs/model_evaluation.md).
 
 ## 15. Tech Stack
 
-| Layer | Technology |
+| Lapisan | Teknologi |
 |---|---|
 | Machine learning | TensorFlow/Keras 2.16.1, NumPy 1.26.4, Pillow 11.0.0, scikit-learn |
 | Backend | Python 3.10.11, FastAPI 0.115.6, Uvicorn 0.34.0, python-multipart 0.0.20 |
 | Frontend | Next.js 14.2.15, React 18, TypeScript 5, Tailwind CSS 3.4.1, lucide-react, recharts |
-| Experiment tooling | Jupyter Notebook, kagglehub, Matplotlib, Seaborn |
-| Storage | Git LFS for `.keras` model files; dataset and local manifests ignored by Git |
+| Tooling eksperimen | Jupyter Notebook, kagglehub, Matplotlib, Seaborn |
+| Penyimpanan | Git LFS untuk file model `.keras`; dataset dan manifest lokal diabaikan oleh Git |
 
-## 16. Project Structure
+## 16. Struktur Proyek
 
 ```text
 .
@@ -262,7 +262,9 @@ The backend validates model filename, model SHA256, and class order. It never fa
 │   └── screenshots/
 │       └── README.md                # capture checklist; no screenshots yet
 ├── external_test/
-│   ├── known/
+│   ├── speed_limit_30/
+│   ├── speed_limit_50/
+│   ├── yield/
 │   └── unknown/
 ├── notebooks/
 │   ├── backend/
@@ -298,17 +300,17 @@ The backend validates model filename, model SHA256, and class order. It never fa
 └── models/                          # local duplicate for notebooks, ignored by Git
 ```
 
-`notebooks/backend/models/` is the canonical runtime location. The root `models/` duplicate is kept locally for notebook workflows and is not committed.
+`notebooks/backend/models/` adalah lokasi runtime kanonik. Duplikat `models/` di root disimpan secara lokal untuk alur kerja notebook dan tidak di-commit.
 
-## 17. Installation Guide
+## 17. Panduan Instalasi
 
-### Prerequisites
+### Prasyarat
 
-- Git and Git LFS
-- Python 3.10 (verified with 3.10.11)
-- Node.js 20 and npm (verified with Node `v20.20.1`, npm `10.8.2`)
+- Git dan Git LFS
+- Python 3.10 (diverifikasi dengan 3.10.11)
+- Node.js 20 dan npm (diverifikasi dengan Node `v20.20.1`, npm `10.8.2`)
 
-### Clone and Retrieve Models
+### Clone dan Ambil Model
 
 ```powershell
 git clone https://github.com/afllaabdi/traffic-sign-classification.git
@@ -328,11 +330,11 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-API documentation: <http://127.0.0.1:8000/docs>
+Dokumentasi API: <http://127.0.0.1:8000/docs>
 
 ### Frontend
 
-Open a second terminal:
+Buka terminal kedua:
 
 ```powershell
 cd notebooks/frontend
@@ -341,98 +343,98 @@ Copy-Item .env.local.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Buka <http://localhost:3000>.
 
-### Dataset and Notebooks (Optional)
+### Dataset dan Notebook (Opsional)
 
-The dataset is not stored in Git. For notebook reproduction:
+Dataset tidak disimpan di Git. Untuk reproduksi notebook:
 
 ```powershell
 $env:GTSRB_DATASET_ROOT = "path\to\gtsrb"
 jupyter notebook
 ```
 
-Run [`01_data_exploration.ipynb`](notebooks/src/01_data_exploration.ipynb), [`02_data_preprocessing.ipynb`](notebooks/src/02_data_preprocessing.ipynb), and the training notebooks in order. Use a separate environment if needed; the root `requirements.txt` is a historical full freeze and should not be installed into the backend environment. If a notebook expects models in the root `models/` directory, copy them from `notebooks/backend/models/` or point the notebook path to the canonical directory.
+Jalankan [`01_data_exploration.ipynb`](notebooks/src/01_data_exploration.ipynb), [`02_data_preprocessing.ipynb`](notebooks/src/02_data_preprocessing.ipynb), dan notebook pelatihan secara berurutan. Gunakan environment terpisah jika diperlukan; `requirements.txt` root adalah full freeze historis dan tidak boleh diinstal ke environment backend. Jika notebook mengharapkan model di direktori `models/` root, salin dari `notebooks/backend/models/` atau arahkan path notebook ke direktori kanonik.
 
-## 18. Environment Variables
+## 18. Variabel Environment
 
-| Variable | Scope | Default | Purpose |
+| Variabel | Cakupan | Default | Tujuan |
 |---|---|---|---|
-| `NEXT_PUBLIC_API_URL` | Frontend | `http://127.0.0.1:8000` | Backend base URL |
-| `MODELS_DIR` | Backend | `notebooks/backend/models` | Directory for `.keras` and calibration files |
-| `OOD_CALIBRATION_DIR` | Backend | `MODELS_DIR` | Optional separate calibration directory |
-| `IMAGENET_FILTER_THRESHOLD` | Backend | `0.60` | Minimum blocked-class probability mass |
-| `UNKNOWN_THRESHOLD` | Backend | calibration value; fallback `70` | Optional confidence threshold override |
-| `UNKNOWN_MARGIN_THRESHOLD` | Backend | calibration value; fallback `10` | Optional probability margin override |
-| `OOD_DISTANCE_SCALE` | Backend | `1.0` | Multiplier for calibrated distance thresholds |
-| `MODEL_PATH` | Backend scripts | `MODELS_DIR/custom_cnn_original.keras` | Default model path for calibration/evaluation scripts |
-| `GTSRB_DATASET_ROOT` | Notebooks | Kaggle cache under the user home directory | GTSRB dataset location |
+| `NEXT_PUBLIC_API_URL` | Frontend | `http://127.0.0.1:8000` | Base URL backend |
+| `MODELS_DIR` | Backend | `notebooks/backend/models` | Direktori untuk file `.keras` dan kalibrasi |
+| `OOD_CALIBRATION_DIR` | Backend | `MODELS_DIR` | Direktori kalibrasi terpisah yang opsional |
+| `IMAGENET_FILTER_THRESHOLD` | Backend | `0.60` | Massa probabilitas minimum kelas yang diblokir |
+| `UNKNOWN_THRESHOLD` | Backend | nilai kalibrasi; fallback `70` | Override threshold confidence yang opsional |
+| `UNKNOWN_MARGIN_THRESHOLD` | Backend | nilai kalibrasi; fallback `10` | Override probability margin yang opsional |
+| `OOD_DISTANCE_SCALE` | Backend | `1.0` | Pengali threshold jarak yang telah dikalibrasi |
+| `MODEL_PATH` | Skrip backend | `MODELS_DIR/custom_cnn_original.keras` | Path model default untuk skrip kalibrasi/evaluasi |
+| `GTSRB_DATASET_ROOT` | Notebook | cache Kaggle di direktori home pengguna | Lokasi dataset GTSRB |
 
-Backend does not load a `.env` file automatically; set values in the shell before starting Uvicorn. Frontend reads `.env.local`.
+Backend tidak memuat file `.env` secara otomatis; atur nilai di shell sebelum menjalankan Uvicorn. Frontend membaca `.env.local`.
 
-## 19. API Documentation
+## 19. Dokumentasi API
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Tujuan |
 |---|---|---|
-| `GET` | `/api/health` | API status, default model, available model IDs, calibration status |
-| `GET` | `/api/models` | Metadata and availability for all four models |
-| `GET` | `/api/dataset` | Dataset totals, split sizes, and class counts |
-| `POST` | `/api/predict` | Upload an image and run filter, selected model, and Hybrid OOD |
+| `GET` | `/api/health` | Status API, model default, ID model yang tersedia, status kalibrasi |
+| `GET` | `/api/models` | Metadata dan ketersediaan keempat model |
+| `GET` | `/api/dataset` | Total dataset, ukuran split, dan jumlah kelas |
+| `POST` | `/api/predict` | Unggah gambar dan jalankan filter, model yang dipilih, serta Hybrid OOD |
 
-`POST /api/predict` accepts `multipart/form-data` with `file` (PNG/JPG/JPEG/WEBP, max 10 MB) and optional `model_id` as a form field or query parameter. Default: `custom_cnn_original`. Invalid model IDs return HTTP 400. Missing/mismatched models or calibrations return HTTP 503.
+`POST /api/predict` menerima `multipart/form-data` dengan `file` (PNG/JPG/JPEG/WEBP, maks 10 MB) dan `model_id` opsional sebagai field form atau parameter query. Default: `custom_cnn_original`. ID model yang tidak valid mengembalikan HTTP 400. Model atau kalibrasi yang hilang/tidak cocok mengembalikan HTTP 503.
 
-Key response fields: `success`, `prediction`, `predicted_class`, `confidence`, `status`, `probabilities`, `ood_status`, `ood_analysis`, `model_id`, `model_name`, `model_architecture`, `model_scenario`, `model_test_accuracy`, `model_executed`, `ood_calibration`, `ood_calibration_available`, `image_filter_status`, `image_filter_label`, `image_filter_confidence`, `image_filter_reason`, and `note`.
+Field respons penting: `success`, `prediction`, `predicted_class`, `confidence`, `status`, `probabilities`, `ood_status`, `ood_analysis`, `model_id`, `model_name`, `model_architecture`, `model_scenario`, `model_test_accuracy`, `model_executed`, `ood_calibration`, `ood_calibration_available`, `image_filter_status`, `image_filter_label`, `image_filter_confidence`, `image_filter_reason`, dan `note`.
 
-Full request/response details and processing order are in [System Architecture](docs/system_architecture.md).
+Detail lengkap request/response dan urutan pemrosesan ada di [Arsitektur Sistem](docs/system_architecture.md).
 
-## 20. Model and Dataset Storage Strategy
+## 20. Strategi Penyimpanan Model dan Dataset
 
-- **Canonical model location:** `notebooks/backend/models/`.
-- **Git LFS:** `.keras` model files are tracked through Git LFS using `.gitattributes`. Calibration JSON files are small and tracked normally.
-- **Root `models/`:** local duplicate for notebooks; ignored to avoid storing the binaries twice.
-- **Dataset:** `dataset/` is ignored. The processed CSV manifests contain local paths and must be regenerated after downloading GTSRB.
-- **No model changes for documentation:** no weights, training data, or evaluation artifacts were regenerated during documentation finalization; the four model files and calibration files remain the saved experiment outputs.
-- **Integrity:** calibration files store the model SHA256. The current model checksums are:
+- **Lokasi model kanonik:** `notebooks/backend/models/`.
+- **Git LFS:** file model `.keras` dilacak melalui Git LFS menggunakan `.gitattributes`. File JSON kalibrasi berukuran kecil dan dilacak secara normal.
+- **`models/` root:** duplikat lokal untuk notebook; diabaikan agar biner tidak disimpan dua kali.
+- **Dataset:** `dataset/` diabaikan. Manifest CSV yang telah diproses berisi path lokal dan harus dibuat ulang setelah mengunduh GTSRB.
+- **Tidak ada perubahan model untuk dokumentasi:** tidak ada bobot, data pelatihan, atau artefak evaluasi yang dibuat ulang selama finalisasi dokumentasi; keempat file model dan file kalibrasi tetap merupakan output eksperimen yang tersimpan.
+- **Integritas:** file kalibrasi menyimpan SHA256 model. Checksum model saat ini adalah:
 
-| Model File | Size (bytes) | SHA256 |
+| File Model | Ukuran (byte) | SHA256 |
 |---|---:|---|
 | `custom_cnn_original.keras` | 29,508,992 | `193c46b7fb170df91bdf4714ab3c6264ad164d0118bac9a22d647c548f02eb33` |
 | `custom_cnn_augmented.keras` | 29,508,995 | `29e61f9b47183c693fa1633e923189133bddfc42a4bc520f654c3a42ffde8290` |
 | `mobilenetv2_original.keras` | 11,600,260 | `21f77557af31a96be98246e385c7bf03caad96051ef9fd8e503aa7b0c67517ca` |
 | `mobilenetv2_augmented.keras` | 11,600,300 | `a6501d13a4c5e32355f7752d4ef405cdfaf947310a5478d03f39fcdd0052cce0` |
 
-## 21. Limitations and Notes
+## 21. Keterbatasan dan Catatan
 
-- Evaluation uses one stratified hold-out split, not k-fold cross-validation or repeated seeds.
-- The model scope is limited to three GTSRB classes; it is not a general 43-class traffic-sign classifier.
-- The external test set contains only six images (four known, two unknown), so external results are illustrative.
-- OOD calibration is available for all four models, but dedicated evaluation JSON files currently exist only for the two Custom CNN models.
-- `notebooks/src/05_model_evaluation.ipynb` and `results/01_data_exploration.html` still contain legacy metric values (`99.60%`, `100.00%`, `97.59%`, `97.39%`) and older confusion matrices. They are preserved as historical artifacts and are not used by the runtime. Use the actual metrics in this README, `results/model_evaluation.csv`, or [Model Evaluation](docs/model_evaluation.md).
-- `httpx` is not installed in the backend environment, so `fastapi.testclient.TestClient` is unavailable; use Uvicorn with HTTP requests for endpoint checks.
-- The root `requirements.txt` is a legacy notebook/experiment freeze (including a different TensorFlow/NumPy stack) and is not the backend dependency file.
-- No screenshot assets are present yet.
-- Predictions, filter results, OOD decisions, and calibration are probabilistic and do not guarantee perfect detection.
+- Evaluasi menggunakan satu stratified split hold-out, bukan k-fold cross-validation atau seed berulang.
+- Cakupan model terbatas pada tiga kelas GTSRB; ini bukan classifier rambu lalu lintas umum untuk 43 kelas.
+- Data test eksternal hanya berisi enam gambar (empat dikenal, dua unknown), sehingga hasil eksternal bersifat ilustratif.
+- Kalibrasi OOD tersedia untuk keempat model, tetapi file JSON evaluasi khusus saat ini hanya ada untuk kedua model Custom CNN.
+- `notebooks/src/05_model_evaluation.ipynb` dan `results/01_data_exploration.html` masih berisi nilai metrik lama (`99.60%`, `100.00%`, `97.59%`, `97.39%`) dan confusion matrix lama. Keduanya dipertahankan sebagai artefak historis dan tidak digunakan oleh runtime. Gunakan metrik aktual di README ini, `results/model_evaluation.csv`, atau [Evaluasi Model](docs/model_evaluation.md).
+- `httpx` tidak terinstal di environment backend, sehingga `fastapi.testclient.TestClient` tidak tersedia; gunakan Uvicorn dengan request HTTP untuk pengujian endpoint.
+- `requirements.txt` root adalah legacy notebook/experiment freeze (termasuk stack TensorFlow/NumPy yang berbeda) dan bukan file dependensi backend.
+- Belum ada aset tangkapan layar.
+- Prediksi, hasil filter, keputusan OOD, dan kalibrasi bersifat probabilistik dan tidak menjamin deteksi sempurna.
 
-## 22. Future Improvements
+## 22. Pengembangan Selanjutnya
 
-- Publish the frontend and backend to a hosted demo and add live screenshots.
-- Expand the model to additional traffic-sign classes and an Indonesian sign dataset.
-- Add k-fold or repeated-seed evaluation and confidence intervals.
-- Add a larger curated external and OOD benchmark for MobileNetV2 and Custom CNN models.
-- Add automated API and frontend tests to CI.
-- Explore lightweight fine-tuning of MobileNetV2 for the target domain.
-- Add model-card metadata, monitoring, and explicit confidence calibration reporting.
-- Replace legacy evaluation notebook/HTML outputs with a generated report tied to the current CSV.
-- Add a project license before redistribution.
+- Publikasikan frontend dan backend ke demo yang dihosting dan tambahkan tangkapan layar langsung.
+- Perluas model ke kelas rambu lalu lintas tambahan dan dataset rambu Indonesia.
+- Tambahkan evaluasi k-fold atau seed berulang serta interval kepercayaan.
+- Tambahkan benchmark eksternal dan OOD yang lebih besar dan terkurasi untuk model MobileNetV2 dan Custom CNN.
+- Tambahkan pengujian API dan frontend otomatis ke CI.
+- Jelajahi fine-tuning ringan MobileNetV2 untuk domain target.
+- Tambahkan metadata model card, monitoring, dan pelaporan kalibrasi confidence yang eksplisit.
+- Ganti output notebook/HTML evaluasi lama dengan laporan yang dihasilkan dari CSV saat ini.
+- Tambahkan lisensi proyek sebelum redistribusi.
 
-## 23. Credits and References
+## 23. Kredit dan Referensi
 
-- **GTSRB:** J. Stallkamp, M. Schlipsing, J. Salmen, and C. Igel, "Man and machine: Benchmarking driver assistance systems," *Neural Networks*, 2012; GTSRB dataset documentation.
-- **Kaggle dataset:** `meowmeowmeowmeowmeow/gtsrb-german-traffic-sign`.
-- **Frameworks:** TensorFlow/Keras, FastAPI, Next.js, React, Tailwind CSS, scikit-learn, Pillow.
-- **Model backbone:** MobileNetV2 (Sandler et al., 2018) as provided by Keras Applications with ImageNet weights.
-- **Project:** SIGNIFY academic machine-learning project.
+- **GTSRB:** J. Stallkamp, M. Schlipsing, J. Salmen, dan C. Igel, "Man and machine: Benchmarking driver assistance systems," *Neural Networks*, 2012; dokumentasi dataset GTSRB.
+- **Dataset Kaggle:** `meowmeowmeowmeowmeow/gtsrb-german-traffic-sign`.
+- **Framework:** TensorFlow/Keras, FastAPI, Next.js, React, Tailwind CSS, scikit-learn, Pillow.
+- **Backbone model:** MobileNetV2 (Sandler et al., 2018) sebagaimana disediakan oleh Keras Applications dengan bobot ImageNet.
+- **Proyek:** proyek machine learning akademik SIGNIFY.
 
-## 24. License
+## 24. Lisensi
 
-No license file is currently included in this repository. The project is an academic work; contact the repository owner before reusing or redistributing code, models, or dataset-derived artifacts. Add an explicit license file if the project is to be published as open source.
+Belum ada file lisensi yang disertakan di repositori ini. Proyek ini merupakan karya akademik; hubungi pemilik repositori sebelum menggunakan kembali atau mendistribusikan ulang kode, model, atau artefak turunan dataset. Tambahkan file lisensi yang eksplisit jika proyek akan dipublikasikan sebagai open source.

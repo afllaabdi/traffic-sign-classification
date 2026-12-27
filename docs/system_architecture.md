@@ -1,55 +1,55 @@
-# System Architecture
+# Arsitektur Sistem
 
-SIGNIFY is a local full-stack application composed of a Next.js frontend, a FastAPI backend, a model registry, a Google MobileNetV2 ImageNet pre-filter, four selectable classification models, and a per-model Hybrid OOD detector.
+SIGNIFY adalah aplikasi full-stack lokal yang terdiri dari frontend Next.js, backend FastAPI, model registry, pre-filter ImageNet Google MobileNetV2, empat model klasifikasi yang dapat dipilih, dan detektor Hybrid OOD per model.
 
-## 1. High-Level Architecture
+## 1. Arsitektur Tingkat Tinggi
 
 ```mermaid
 flowchart LR
-    U[User Browser] --> F[Next.js Frontend]
+    U[Browser Pengguna] --> F[Frontend Next.js]
 
-    F -->|GET /api/health| A[FastAPI Backend]
+    F -->|GET /api/health| A[Backend FastAPI]
     F -->|GET /api/models| A
     F -->|GET /api/dataset| A
     F -->|POST /api/predict| A
 
-    A --> P[Google MobileNetV2 ImageNet Pre-Filter]
-    P -->|PASSED or UNAVAILABLE| R[Model Registry]
-    P -->|REJECTED| X[Early Return: UNKNOWN, OOD SKIPPED]
-    R --> M[Selected Model + OOD Calibration]
+    A --> P[Pre-Filter ImageNet Google MobileNetV2]
+    P -->|PASSED atau UNAVAILABLE| R[Registry Model]
+    P -->|REJECTED| X[Kembalian Awal: UNKNOWN, OOD SKIPPED]
+    R --> M[Model Terpilih + Kalibrasi OOD]
     M --> C[Preprocessing: RGB, 96x96, LANCZOS, /255]
-    C --> I[Model Inference]
-    I --> O[Hybrid OOD Detection]
+    C --> I[Inferensi Model]
+    I --> O[Deteksi Hybrid OOD]
     O --> A
     A --> F
 ```
 
-The frontend also contains static evaluation data used by the **Model Analytics** page. Runtime predictions come from the FastAPI backend.
+Frontend juga berisi data evaluasi statis yang digunakan oleh halaman **Model Analytics**. Prediksi saat runtime berasal dari backend FastAPI.
 
 ## 2. Frontend
 
 - Framework: Next.js 14.2.15 App Router, React 18, TypeScript 5.
 - Styling: Tailwind CSS 3.4.1.
-- Icons: `lucide-react`; charts: `recharts`.
-- API base URL: `NEXT_PUBLIC_API_URL` or `http://127.0.0.1:8000`.
+- Ikon: `lucide-react`; grafik: `recharts`.
+- Base URL API: `NEXT_PUBLIC_API_URL` atau `http://127.0.0.1:8000`.
 
-Pages:
+Halaman:
 
-| Route | Page | Purpose |
+| Route | Halaman | Tujuan |
 |---|---|---|
-| `/` | Overview | Project summary, dataset summary, model ranking, and workflow overview |
-| `/recognition-studio` | Recognition Studio | Upload an image, choose a model, and inspect prediction, ImageNet filter, and OOD diagnostics |
-| `/model-analytics` | Model Analytics | Compare four experiments using metrics, training curves, and confusion matrices |
-| `/dataset-explorer` | Dataset Explorer | Show dataset size, split distribution, class balance, and preprocessing steps |
+| `/` | Overview | Ringkasan proyek, ringkasan dataset, peringkat model, dan ringkasan alur kerja |
+| `/recognition-studio` | Recognition Studio | Unggah gambar, pilih model, dan periksa prediksi, filter ImageNet, serta diagnostik OOD |
+| `/model-analytics` | Model Analytics | Bandingkan empat eksperimen menggunakan metrik, kurva pelatihan, dan confusion matrix |
+| `/dataset-explorer` | Dataset Explorer | Tampilkan ukuran dataset, distribusi split, keseimbangan kelas, dan langkah preprocessing |
 
-Important frontend modules:
+Modul frontend penting:
 
-- `notebooks/frontend/src/lib/api.ts` — API base URL, TypeScript response types, `fetchHealth`, `fetchModels`.
-- `notebooks/frontend/src/hooks/use-backend-status.ts` — periodic `/api/health` polling.
-- `notebooks/frontend/src/data/evaluation.ts` — static evaluation data and model metadata.
-- `notebooks/frontend/src/components/recognition-studio.tsx` — upload, model selection, prediction, and diagnostics UI.
-- `notebooks/frontend/src/components/model-analytics.tsx` — model comparison UI.
-- `notebooks/frontend/src/components/dataset-explorer.tsx` — dataset explorer UI.
+- `notebooks/frontend/src/lib/api.ts` — base URL API, tipe respons TypeScript, `fetchHealth`, `fetchModels`.
+- `notebooks/frontend/src/hooks/use-backend-status.ts` — polling `/api/health` secara berkala.
+- `notebooks/frontend/src/data/evaluation.ts` — data evaluasi statis dan metadata model.
+- `notebooks/frontend/src/components/recognition-studio.tsx` — UI unggah, pemilihan model, prediksi, dan diagnostik.
+- `notebooks/frontend/src/components/model-analytics.tsx` — UI perbandingan model.
+- `notebooks/frontend/src/components/dataset-explorer.tsx` — UI dataset explorer.
 
 ## 3. Backend
 
@@ -58,115 +58,115 @@ Important frontend modules:
 - Runtime: Python 3.10, TensorFlow 2.16.1, NumPy 1.26.4, Pillow 11.0.0.
 - Entry point: `notebooks/backend/app/main.py`.
 
-Backend modules:
+Modul backend:
 
-| Module | Responsibility |
+| Modul | Tanggung Jawab |
 |---|---|
-| `app/config.py` | Paths, classes, image size, thresholds, and environment variables |
-| `app/model_registry.py` | Model specs, lazy model/detector loading, caching, and calibration path resolution |
-| `app/ood.py` | Preprocessing, model loading, feature extraction, calibration loading, SHA256 validation, Hybrid OOD decision |
-| `app/imagenet_filter.py` | Lazy Google MobileNetV2 ImageNet pre-filter and blacklist logic |
-| `app/main.py` | FastAPI app, CORS, endpoints, request validation, response assembly |
+| `app/config.py` | Path, kelas, ukuran gambar, threshold, dan variabel environment |
+| `app/model_registry.py` | Spesifikasi model, pemuatan model/detektor secara lazy, caching, dan resolusi path kalibrasi |
+| `app/ood.py` | Preprocessing, pemuatan model, ekstraksi fitur, pemuatan kalibrasi, validasi SHA256, keputusan Hybrid OOD |
+| `app/imagenet_filter.py` | Pre-filter ImageNet Google MobileNetV2 secara lazy dan logika blacklist |
+| `app/main.py` | Aplikasi FastAPI, CORS, endpoint, validasi request, penyusunan respons |
 
-The backend exposes CORS for local development origins on `localhost`, `127.0.0.1`, and `[::1]` across local ports.
+Backend menyediakan CORS untuk origin pengembangan lokal pada `localhost`, `127.0.0.1`, dan `[::1]` di berbagai port lokal.
 
 ## 4. Model Registry
 
-`ModelRegistry` in `app/model_registry.py` defines four immutable `ModelSpec` entries:
+`ModelRegistry` di `app/model_registry.py` mendefinisikan empat entri `ModelSpec` immutable:
 
-| `model_id` | Name | Architecture | Scenario | Filename | Test Accuracy |
+| `model_id` | Nama | Arsitektur | Skenario | Nama File | Accuracy Test |
 |---|---|---|---|---|---:|
 | `custom_cnn_original` | Custom CNN Original | Custom CNN | Original | `custom_cnn_original.keras` | 99.90% |
 | `custom_cnn_augmented` | Custom CNN Augmented | Custom CNN | Augmented | `custom_cnn_augmented.keras` | 99.80% |
 | `mobilenetv2_original` | MobileNetV2 Original | MobileNetV2 | Original | `mobilenetv2_original.keras` | 97.29% |
 | `mobilenetv2_augmented` | MobileNetV2 Augmented | MobileNetV2 | Augmented | `mobilenetv2_augmented.keras` | 97.39% |
 
-Behavior:
+Perilaku:
 
-- The default model is `custom_cnn_original`.
-- Unknown `model_id` values return HTTP 400 with the valid choices.
-- Models and OOD detectors are loaded lazily and cached per `model_id` under a lock.
-- Switching models does not require restarting the backend.
-- Each model has its own calibration file: `ood_calibration_<model_stem>.json`.
-- The registry never falls back to another model's calibration file.
+- Model default adalah `custom_cnn_original`.
+- Nilai `model_id` yang tidak dikenal mengembalikan HTTP 400 beserta pilihan yang valid.
+- Model dan detektor OOD dimuat secara lazy dan di-cache per `model_id` di bawah lock.
+- Pergantian model tidak memerlukan restart backend.
+- Setiap model memiliki file kalibrasi sendiri: `ood_calibration_<model_stem>.json`.
+- Registry tidak pernah menggunakan file kalibrasi milik model lain sebagai fallback.
 
-## 5. ImageNet Pre-Filter
+## 5. Pre-Filter ImageNet
 
-Implementation: `app/imagenet_filter.py`.
+Implementasi: `app/imagenet_filter.py`.
 
 Pipeline:
 
-1. Convert the uploaded image to RGB.
-2. Resize to `224 × 224` using bilinear resampling.
-3. Apply MobileNetV2 `preprocess_input`.
-4. Run Keras `MobileNetV2(weights="imagenet", include_top=True)`.
-5. Decode the top-1 ImageNet prediction.
-6. Reject only when:
-   - the top-1 ImageNet class is in the 464-class blocked list, **and**
-   - the total probability mass of blocked classes is at least `IMAGENET_FILTER_THRESHOLD` (default `0.60`).
+1. Konversi gambar yang diunggah ke RGB.
+2. Resize ke `224 × 224` menggunakan bilinear resampling.
+3. Terapkan `preprocess_input` MobileNetV2.
+4. Jalankan Keras `MobileNetV2(weights="imagenet", include_top=True)`.
+5. Dekode prediksi ImageNet top-1.
+6. Tolak hanya jika:
+   - kelas ImageNet top-1 ada dalam daftar blokir 464 kelas, **dan**
+   - total massa probabilitas kelas yang diblokir setidaknya `IMAGENET_FILTER_THRESHOLD` (default `0.60`).
 
-Statuses:
+Status:
 
-- `PASSED`: continue to the selected classification model and Hybrid OOD.
-- `REJECTED`: return `status="UNKNOWN"`, `model_executed=false`, and `ood_status="SKIPPED"`.
-- `UNAVAILABLE`: continue with the selected model and Hybrid OOD; the filter failure is reported in `image_filter_reason`.
+- `PASSED`: lanjut ke model klasifikasi yang dipilih dan Hybrid OOD.
+- `REJECTED`: kembalikan `status="UNKNOWN"`, `model_executed=false`, dan `ood_status="SKIPPED"`.
+- `UNAVAILABLE`: lanjut dengan model yang dipilih dan Hybrid OOD; kegagalan filter dilaporkan di `image_filter_reason`.
 
-The ImageNet model is loaded lazily once and reused by a singleton.
+Model ImageNet dimuat secara lazy satu kali dan digunakan kembali melalui singleton.
 
-## 6. Classification Models
+## 6. Model Klasifikasi
 
 ### Custom CNN
 
 - Input: `(96, 96, 3)`.
-- Three convolution blocks: `Conv2D(32)`, `Conv2D(64)`, `Conv2D(128)`, each followed by BatchNormalization and MaxPooling2D.
+- Tiga blok konvolusi: `Conv2D(32)`, `Conv2D(64)`, `Conv2D(128)`, masing-masing diikuti BatchNormalization dan MaxPooling2D.
 - `Flatten` → `Dense(128, relu)` → `Dropout(0.5)` → `Dense(3, softmax)`.
-- Parameter count: 2,453,955.
-- Trained from scratch with Original and Augmented training data.
+- Jumlah parameter: 2,453,955.
+- Dilatih dari awal dengan data pelatihan Original dan Augmented.
 
 ### MobileNetV2
 
 - Input: `(96, 96, 3)`.
-- Keras MobileNetV2 with ImageNet weights, `include_top=False`, alpha `1.0`, base frozen.
+- Keras MobileNetV2 dengan bobot ImageNet, `include_top=False`, alpha `1.0`, basis dibekukan.
 - Internal `Lambda(preprocess_input)(inputs * 255.0)`.
 - `GlobalAveragePooling2D` → `Dense(128, relu)` → `Dropout(0.3)` → `Dense(3, softmax)`.
-- Parameter count: 2,422,339.
-- Trained with Original and Augmented training data.
+- Jumlah parameter: 2,422,339.
+- Dilatih dengan data pelatihan Original dan Augmented.
 
-Both model families use the same external preprocessing: RGB, `96 × 96` LANCZOS, and `/255.0`.
+Kedua keluarga model menggunakan preprocessing eksternal yang sama: RGB, `96 × 96` LANCZOS, dan `/255.0`.
 
-## 7. Hybrid OOD Detection
+## 7. Deteksi Hybrid OOD
 
-Implementation: `app/ood.py`.
+Implementasi: `app/ood.py`.
 
-For the selected model, the detector uses:
+Untuk model yang dipilih, detektor menggunakan:
 
-1. **Softmax confidence** compared with `confidence_threshold` (default 70%).
-2. **Probability margin** between top-1 and top-2 compared with `margin_threshold` (default 10 percentage points).
-3. **Feature-space distance** from the Global Max Pooling of the last 4D feature map to the predicted-class centroid, compared with a per-class threshold.
+1. **Softmax confidence** dibandingkan dengan `confidence_threshold` (default 70%).
+2. **Probability margin** antara top-1 dan top-2 dibandingkan dengan `margin_threshold` (default 10 poin persentase).
+3. **Feature-space distance** dari Global Max Pooling pada feature map 4D terakhir ke centroid kelas yang diprediksi, dibandingkan dengan threshold per kelas.
 
-Calibration:
+Kalibrasi:
 
-- Centroids are computed from the training split.
-- Distance thresholds are the 95th percentile of validation-split distances for each class.
-- Each calibration JSON stores `model_file`, `model_sha256`, `feature_layer`, `feature_pooling`, `feature_dim`, class order, centroids, thresholds, and calibration metadata.
-- On load, the backend checks the model filename, SHA256 of the `.keras` file, and class list.
+- Centroid dihitung dari split pelatihan.
+- Threshold jarak adalah persentil ke-95 dari jarak split validasi untuk setiap kelas.
+- Setiap JSON kalibrasi menyimpan `model_file`, `model_sha256`, `feature_layer`, `feature_pooling`, `feature_dim`, urutan kelas, centroid, threshold, dan metadata kalibrasi.
+- Saat dimuat, backend memeriksa nama file model, SHA256 file `.keras`, dan daftar kelas.
 
-Per-model calibration:
+Kalibrasi per model:
 
-| Model | Calibration File | Feature Layer | Feature Dimension | Distance Thresholds (SL30, SL50, Yield) |
+| Model | File Kalibrasi | Feature Layer | Dimensi Fitur | Threshold Jarak (SL30, SL50, Yield) |
 |---|---|---|---:|---|
 | Custom CNN Original | `ood_calibration_custom_cnn_original.json` | `max_pooling2d_11` | 128 | 51.04, 54.97, 38.58 |
 | Custom CNN Augmented | `ood_calibration_custom_cnn_augmented.json` | `max_pooling2d_14` | 128 | 75.16, 97.99, 53.62 |
 | MobileNetV2 Original | `ood_calibration_mobilenetv2_original.json` | `mobilenetv2_1.00_96` | 1280 | 1.78, 2.04, 1.69 |
 | MobileNetV2 Augmented | `ood_calibration_mobilenetv2_augmented.json` | `mobilenetv2_1.00_96` | 1280 | 1.78, 2.04, 1.69 |
 
-If the calibration file is missing, the endpoint returns HTTP 503 and `/api/models` marks `ood_calibration_available=false`. If the model file or calibration metadata does not match, the detector reports a clear error rather than silently using another model's calibration.
+Jika file kalibrasi hilang, endpoint mengembalikan HTTP 503 dan `/api/models` menandai `ood_calibration_available=false`. Jika file model atau metadata kalibrasi tidak cocok, detektor melaporkan error yang jelas daripada diam-diam menggunakan kalibrasi model lain.
 
-## 8. Request and Response Flow
+## 8. Alur Request dan Response
 
 ### `GET /api/health`
 
-Returns API status and the default model availability:
+Mengembalikan status API dan ketersediaan model default:
 
 ```json
 {
@@ -187,11 +187,11 @@ Returns API status and the default model availability:
 
 ### `GET /api/models`
 
-Returns metadata for all four models, including `model_id`, `name`, `architecture`, `scenario`, `accuracy`, `filename`, `available`, `ood_calibration_available`, and `ood_calibration`.
+Mengembalikan metadata untuk keempat model, termasuk `model_id`, `name`, `architecture`, `scenario`, `accuracy`, `filename`, `available`, `ood_calibration_available`, dan `ood_calibration`.
 
 ### `GET /api/dataset`
 
-Returns dataset summary:
+Mengembalikan ringkasan dataset:
 
 ```json
 {
@@ -206,18 +206,18 @@ Returns dataset summary:
 }
 ```
 
-The response also includes per-class split counts.
+Respons ini juga menyertakan jumlah per kelas untuk setiap split.
 
 ### `POST /api/predict`
 
 Request:
 
 - `multipart/form-data`
-- `file`: PNG, JPG, JPEG, or WEBP image, maximum 10 MB.
-- `model_id`: optional form field; valid IDs listed above. Query parameter `?model_id=` is also supported.
-- If omitted, `custom_cnn_original` is used.
+- `file`: gambar PNG, JPG, JPEG, atau WEBP, maksimum 10 MB.
+- `model_id`: field form opsional; ID valid tercantum di atas. Parameter query `?model_id=` juga didukung.
+- Jika tidak diberikan, `custom_cnn_original` digunakan.
 
-Processing order:
+Urutan pemrosesan:
 
 ```text
 validate model_id and file
@@ -229,42 +229,42 @@ validate model_id and file
   -> return response
 ```
 
-Important response fields:
+Field respons penting:
 
-| Field | Meaning |
+| Field | Makna |
 |---|---|
-| `success` | Request processed successfully |
-| `prediction` | Predicted class or `Unknown / Tidak Dikenali` |
-| `predicted_class` | Raw top-1 class before OOD override |
-| `confidence` | Top-1 confidence in percent |
-| `status` | `RECOGNIZED` or `UNKNOWN` |
-| `probabilities` | Per-class probabilities in percent |
-| `ood_status` | `PASSED`, `REJECTED`, or `SKIPPED` |
-| `ood_analysis` | Confidence score, margin, feature distance, thresholds, feature layer, rejection reasons |
-| `model_id`, `model_name`, `model_architecture`, `model_scenario`, `model_test_accuracy` | Selected model metadata |
-| `model_executed` | `false` when the ImageNet pre-filter rejects before inference |
-| `ood_calibration`, `ood_calibration_available` | Calibration artifact used |
-| `image_filter_status`, `image_filter_label`, `image_filter_confidence`, `image_filter_reason` | ImageNet pre-filter diagnostics |
-| `note` | Probabilistic-result disclaimer or rejection explanation |
+| `success` | Request berhasil diproses |
+| `prediction` | Kelas yang diprediksi atau `Unknown / Tidak Dikenali` |
+| `predicted_class` | Kelas top-1 mentah sebelum override OOD |
+| `confidence` | Confidence top-1 dalam persen |
+| `status` | `RECOGNIZED` atau `UNKNOWN` |
+| `probabilities` | Probabilitas per kelas dalam persen |
+| `ood_status` | `PASSED`, `REJECTED`, atau `SKIPPED` |
+| `ood_analysis` | Confidence score, margin, jarak fitur, threshold, feature layer, alasan penolakan |
+| `model_id`, `model_name`, `model_architecture`, `model_scenario`, `model_test_accuracy` | Metadata model yang dipilih |
+| `model_executed` | `false` saat pre-filter ImageNet menolak sebelum inferensi |
+| `ood_calibration`, `ood_calibration_available` | Artefak kalibrasi yang digunakan |
+| `image_filter_status`, `image_filter_label`, `image_filter_confidence`, `image_filter_reason` | Diagnostik pre-filter ImageNet |
+| `note` | Peringatan hasil probabilistik atau penjelasan penolakan |
 
-Error statuses:
+Status error:
 
-- `400`: invalid `model_id`, empty/oversized file, or invalid image.
-- `415`: uploaded file is not an image content type.
-- `503`: missing model/calibration, mismatched calibration, or runtime inference error.
+- `400`: `model_id` tidak valid, file kosong/terlalu besar, atau gambar tidak valid.
+- `415`: file yang diunggah bukan content type gambar.
+- `503`: model/kalibrasi hilang, kalibrasi tidak cocok, atau error inferensi runtime.
 
-## 9. Configuration
+## 9. Konfigurasi
 
-| Variable | Scope | Default | Purpose |
+| Variabel | Cakupan | Default | Tujuan |
 |---|---|---|---|
-| `NEXT_PUBLIC_API_URL` | Frontend | `http://127.0.0.1:8000` | FastAPI base URL |
-| `MODELS_DIR` | Backend | `notebooks/backend/models` | Directory containing `.keras` models and calibration JSON files |
-| `OOD_CALIBRATION_DIR` | Backend | `MODELS_DIR` | Optional separate calibration directory |
-| `IMAGENET_FILTER_THRESHOLD` | Backend | `0.60` | Minimum blocked-class probability mass for rejection |
-| `UNKNOWN_THRESHOLD` | Backend | calibration value, fallback `70` | Optional confidence threshold override |
-| `UNKNOWN_MARGIN_THRESHOLD` | Backend | calibration value, fallback `10` | Optional probability-margin override |
-| `OOD_DISTANCE_SCALE` | Backend | `1.0` | Multiplier for calibrated distance thresholds |
-| `MODEL_PATH` | Backend scripts | `MODELS_DIR/custom_cnn_original.keras` | Default single-model path for calibration/evaluation scripts |
-| `GTSRB_DATASET_ROOT` | Notebooks | Kaggle cache path under the user home directory | GTSRB dataset location |
+| `NEXT_PUBLIC_API_URL` | Frontend | `http://127.0.0.1:8000` | Base URL FastAPI |
+| `MODELS_DIR` | Backend | `notebooks/backend/models` | Direktori yang berisi model `.keras` dan file JSON kalibrasi |
+| `OOD_CALIBRATION_DIR` | Backend | `MODELS_DIR` | Direktori kalibrasi terpisah yang opsional |
+| `IMAGENET_FILTER_THRESHOLD` | Backend | `0.60` | Massa probabilitas minimum kelas yang diblokir untuk penolakan |
+| `UNKNOWN_THRESHOLD` | Backend | nilai kalibrasi, fallback `70` | Override threshold confidence yang opsional |
+| `UNKNOWN_MARGIN_THRESHOLD` | Backend | nilai kalibrasi, fallback `10` | Override probability margin yang opsional |
+| `OOD_DISTANCE_SCALE` | Backend | `1.0` | Pengali threshold jarak yang telah dikalibrasi |
+| `MODEL_PATH` | Skrip backend | `MODELS_DIR/custom_cnn_original.keras` | Path model tunggal default untuk skrip kalibrasi/evaluasi |
+| `GTSRB_DATASET_ROOT` | Notebook | path cache Kaggle di direktori home pengguna | Lokasi dataset GTSRB |
 
-The backend does not load a `.env` file automatically; set environment variables in the shell before starting Uvicorn.
+Backend tidak memuat file `.env` secara otomatis; atur variabel environment di shell sebelum menjalankan Uvicorn.

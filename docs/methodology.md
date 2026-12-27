@@ -1,36 +1,36 @@
-# Methodology
+# Metodologi
 
-This document describes the dataset, preprocessing, augmentation, experimental scenarios, and evaluation protocol used by SIGNIFY. The project does not perform training at runtime; all reported classification results come from the saved `.keras` models and the existing evaluation split.
+Dokumen ini menjelaskan dataset, preprocessing, augmentasi, skenario eksperimen, dan protokol evaluasi yang digunakan oleh SIGNIFY. Proyek ini tidak melakukan pelatihan saat runtime; seluruh hasil klasifikasi yang dilaporkan berasal dari model `.keras` yang tersimpan dan split evaluasi yang ada.
 
-## 1. Dataset Source
+## 1. Sumber Dataset
 
-SIGNIFY uses the **German Traffic Sign Recognition Benchmark (GTSRB)** obtained from Kaggle through the `kagglehub` dataset identifier:
+SIGNIFY menggunakan **German Traffic Sign Recognition Benchmark (GTSRB)** yang diperoleh dari Kaggle melalui identifier dataset `kagglehub`:
 
 ```text
 meowmeowmeowmeowmeow/gtsrb-german-traffic-sign
 ```
 
-The download notebook is [`download_dataset.ipynb`](../download_dataset.ipynb). The project selects images from the GTSRB `Train` directory and creates its own stratified training, validation, and testing splits.
+Notebook pengunduhan adalah [`download_dataset.ipynb`](../download_dataset.ipynb). Proyek memilih gambar dari direktori `Train` GTSRB dan membuat split pelatihan, validasi, serta pengujiannya sendiri.
 
-## 2. Class Selection
+## 2. Pemilihan Kelas
 
-Only three GTSRB classes are used. The original GTSRB class identifiers are mapped to zero-based model labels as follows:
+Hanya tiga kelas GTSRB yang digunakan. Identifier kelas GTSRB asli dipetakan ke label model berbasis nol sebagai berikut:
 
-| GTSRB Class ID | Label | Model Label | Total Images |
+| ID Kelas GTSRB | Label | Label Model | Total Gambar |
 |---:|---|---|---:|
 | 1 | Speed Limit 30 km/h | 0 | 2,220 |
 | 2 | Speed Limit 50 km/h | 1 | 2,250 |
 | 13 | Yield | 2 | 2,160 |
 | | **Total** | | **6,630** |
 
-The selection is implemented in [`02_data_preprocessing.ipynb`](../notebooks/src/02_data_preprocessing.ipynb) with `selected_classes = [1, 2, 13]` and `CLASS_MAPPING = {1: 0, 2: 1, 13: 2}`.
+Pemilihan ini diimplementasikan di [`02_data_preprocessing.ipynb`](../notebooks/src/02_data_preprocessing.ipynb) dengan `selected_classes = [1, 2, 13]` dan `CLASS_MAPPING = {1: 0, 2: 1, 13: 2}`.
 
-## 3. Dataset Splits
+## 3. Split Dataset
 
-The 6,630 selected images are split using `scikit-learn`'s `train_test_split` with stratification and `random_state=42`:
+Sebanyak 6.630 gambar terpilih dibagi menggunakan `train_test_split` dari `scikit-learn` dengan stratifikasi dan `random_state=42`:
 
-1. 70% training and 30% temporary set.
-2. The temporary set is divided equally into validation and testing (15% each).
+1. 70% untuk pelatihan dan 30% untuk himpunan sementara.
+2. Himpunan sementara dibagi rata menjadi validasi dan pengujian (masing-masing 15%).
 
 | Split | Total | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|---:|
@@ -39,85 +39,85 @@ The 6,630 selected images are split using `scikit-learn`'s `train_test_split` wi
 | Testing | 995 | 333 | 338 | 324 |
 | **Total** | **6,630** | **2,220** | **2,250** | **2,160** |
 
-The preprocessing notebook checks that there is no overlap between the three splits and that all referenced image files exist. The split manifests are generated locally in `dataset/processed/train.csv`, `validation.csv`, and `test.csv`; they are excluded from Git because they contain local dataset paths.
+Notebook preprocessing memeriksa bahwa tidak ada tumpang tindih antara ketiga split dan bahwa semua file gambar yang tercantum ada. Manifest split dibuat secara lokal di `dataset/processed/train.csv`, `validation.csv`, dan `test.csv`; file-file tersebut dikeluarkan dari Git karena berisi path dataset lokal.
 
 ## 4. Preprocessing
 
-All four models use the preprocessing pipeline verified in [`02_data_preprocessing.ipynb`](../notebooks/src/02_data_preprocessing.ipynb), [`03_custom_cnn.ipynb`](../notebooks/src/03_custom_cnn.ipynb), and [`04_mobilenetv2.ipynb`](../notebooks/src/04_mobilenetv2.ipynb):
+Keempat model menggunakan pipeline preprocessing yang sama seperti yang diverifikasi di [`02_data_preprocessing.ipynb`](../notebooks/src/02_data_preprocessing.ipynb), [`03_custom_cnn.ipynb`](../notebooks/src/03_custom_cnn.ipynb), dan [`04_mobilenetv2.ipynb`](../notebooks/src/04_mobilenetv2.ipynb):
 
-1. Open the image and convert it to RGB.
-2. Resize to `96 × 96` pixels using `PIL.Image.Resampling.LANCZOS`.
-3. Convert to a `float32` NumPy array.
-4. Normalize pixels with `image / 255.0`, producing values in `[0, 1]`.
+1. Buka gambar dan konversi ke RGB.
+2. Resize ke `96 × 96` piksel menggunakan `PIL.Image.Resampling.LANCZOS`.
+3. Konversi ke array NumPy `float32`.
+4. Normalisasi piksel dengan `image / 255.0`, menghasilkan nilai dalam rentang `[0, 1]`.
 
-The model input shape is `(96, 96, 3)`.
+Bentuk input model adalah `(96, 96, 3)`.
 
-### MobileNetV2 preprocessing note
+### Catatan preprocessing MobileNetV2
 
-The saved MobileNetV2 models already contain an internal preprocessing layer:
+Model MobileNetV2 yang tersimpan sudah memiliki layer preprocessing internal:
 
 ```python
 x = layers.Lambda(preprocess_input)(inputs * 255.0)
 ```
 
-The API therefore sends normalized `[0, 1]` images and does **not** call `mobilenet_v2.preprocess_input` again. This avoids double preprocessing.
+Karena itu, API mengirim gambar yang sudah dinormalisasi `[0, 1]` dan **tidak** memanggil `mobilenet_v2.preprocess_input` lagi. Hal ini mencegah preprocessing ganda.
 
-## 5. Data Augmentation
+## 5. Augmentasi Data
 
-Augmentation is applied **only to the training split** using `ImageDataGenerator`:
+Augmentasi hanya diterapkan **pada split pelatihan** menggunakan `ImageDataGenerator`:
 
-| Parameter | Value |
+| Parameter | Nilai |
 |---|---:|
-| `rotation_range` | 8 degrees |
+| `rotation_range` | 8 derajat |
 | `width_shift_range` | 0.08 |
 | `height_shift_range` | 0.08 |
 | `zoom_range` | 0.10 |
 | `fill_mode` | `nearest` |
 
-Validation and testing images are not augmented. The same augmentation configuration is used for the Custom CNN Augmented and MobileNetV2 Augmented experiments.
+Gambar validasi dan pengujian tidak diaugmentasi. Konfigurasi augmentasi yang sama digunakan untuk eksperimen Custom CNN Augmented dan MobileNetV2 Augmented.
 
-## 6. Experimental Scenarios
+## 6. Skenario Eksperimen
 
-Four experiments compare two architectures and two data scenarios:
+Empat eksperimen membandingkan dua arsitektur dan dua skenario data:
 
-| Experiment | Architecture | Training Data | Augmentation | Model File |
+| Eksperimen | Arsitektur | Data Pelatihan | Augmentasi | File Model |
 |---|---|---|---|---|
-| E1 | Custom CNN | Original | No | `custom_cnn_original.keras` |
-| E2 | Custom CNN | Augmented | Yes | `custom_cnn_augmented.keras` |
-| E3 | MobileNetV2 | Original | No | `mobilenetv2_original.keras` |
-| E4 | MobileNetV2 | Augmented | Yes | `mobilenetv2_augmented.keras` |
+| E1 | Custom CNN | Original | Tidak | `custom_cnn_original.keras` |
+| E2 | Custom CNN | Augmented | Ya | `custom_cnn_augmented.keras` |
+| E3 | MobileNetV2 | Original | Tidak | `mobilenetv2_original.keras` |
+| E4 | MobileNetV2 | Augmented | Ya | `mobilenetv2_augmented.keras` |
 
-The Custom CNN is trained from scratch. The MobileNetV2 experiments use ImageNet-pretrained weights with the convolutional base frozen and a new classification head trained on the three target classes.
+Custom CNN dilatih dari awal (from scratch). Eksperimen MobileNetV2 menggunakan bobot ImageNet pretrained dengan basis konvolusi yang dibekukan dan head klasifikasi baru yang dilatih pada tiga kelas target.
 
-## 7. Training Configuration
+## 7. Konfigurasi Pelatihan
 
-The training configuration found in the notebooks is:
+Konfigurasi pelatihan yang ditemukan di notebook adalah:
 
-| Setting | Custom CNN | MobileNetV2 |
+| Pengaturan | Custom CNN | MobileNetV2 |
 |---|---|---|
 | Optimizer | Adam, learning rate `0.001` | Adam, learning rate `0.001` |
 | Loss | Sparse categorical cross-entropy | Sparse categorical cross-entropy |
 | Batch size | 32 | 32 |
-| Maximum epochs | 30 | 30 |
-| Early stopping | `val_loss`, patience 7, restore best weights | Same |
-| Learning-rate reduction | `val_loss`, factor 0.5, patience 3, min `1e-5` | Same |
-| Checkpoint | Best `val_loss` | Best `val_loss` |
+| Maksimum epoch | 30 | 30 |
+| Early stopping | `val_loss`, patience 7, restore best weights | Sama |
+| Pengurangan learning rate | `val_loss`, factor 0.5, patience 3, min `1e-5` | Sama |
+| Checkpoint | `val_loss` terbaik | `val_loss` terbaik |
 
-The recorded histories in the dashboard contain 29 epochs for Custom CNN Original, 20 for Custom CNN Augmented, 27 for MobileNetV2 Original, and 21 for MobileNetV2 Augmented.
+Riwayat yang tercatat di dashboard berisi 29 epoch untuk Custom CNN Original, 20 untuk Custom CNN Augmented, 27 untuk MobileNetV2 Original, dan 21 untuk MobileNetV2 Augmented.
 
-## 8. Evaluation Protocol
+## 8. Protokol Evaluasi
 
-- Classification metrics are computed on the held-out **testing split of 995 images**.
-- Accuracy is the proportion of correctly classified images.
-- Precision, recall, and F1-score are macro-averaged across the three classes.
-- Confusion matrices use rows as the actual class and columns as the predicted class.
-- OOD calibration uses the training split for centroids and the validation split for the 95th-percentile feature-distance thresholds. The test split and `external_test` images are not used to fit the OOD calibration.
+- Metrik klasifikasi dihitung pada **split pengujian held-out sebanyak 995 gambar**.
+- Accuracy adalah proporsi gambar yang diklasifikasikan dengan benar.
+- Precision, recall, dan F1-score dirata-ratakan secara makro untuk ketiga kelas.
+- Confusion matrix menggunakan baris sebagai kelas aktual dan kolom sebagai kelas yang diprediksi.
+- Kalibrasi OOD menggunakan split pelatihan untuk centroid dan split validasi untuk threshold jarak fitur persentil ke-95. Split test dan gambar `external_test` tidak digunakan untuk menyesuaikan kalibrasi OOD.
 
-The evaluation results are documented in [`model_evaluation.md`](model_evaluation.md).
+Hasil evaluasi didokumentasikan di [`model_evaluation.md`](model_evaluation.md).
 
-## 9. Reproducibility Notes
+## 9. Catatan Reproduksibilitas
 
-- Notebooks resolve the GTSRB location from the `GTSRB_DATASET_ROOT` environment variable, falling back to the standard `kagglehub` cache path under the user's home directory.
-- The backend uses `.keras` files from `notebooks/backend/models/` together with the per-model OOD calibration JSON files.
-- The root `models/` directory is a local duplicate used by the training notebooks; it is ignored by Git to avoid storing the same binary files twice.
-- No model weights, training data, or experiment outputs were regenerated for the documentation finalization.
+- Notebook menentukan lokasi GTSRB dari variabel environment `GTSRB_DATASET_ROOT`, dengan fallback ke path cache `kagglehub` standar di direktori home pengguna.
+- Backend menggunakan file `.keras` dari `notebooks/backend/models/` bersama file JSON kalibrasi OOD per model.
+- Direktori `models/` root adalah duplikat lokal yang digunakan oleh notebook pelatihan; direktori ini diabaikan oleh Git agar file biner yang sama tidak disimpan dua kali.
+- Tidak ada bobot model, data pelatihan, atau output eksperimen yang dibuat ulang untuk finalisasi dokumentasi.

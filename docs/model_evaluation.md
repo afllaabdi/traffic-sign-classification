@@ -1,28 +1,28 @@
-# Model Evaluation
+# Evaluasi Model
 
-This document summarizes the actual classification performance of the four saved SIGNIFY models. All classification metrics are computed on the held-out testing split of 995 images from the selected GTSRB classes.
+Dokumen ini merangkum performa klasifikasi aktual dari empat model SIGNIFY yang tersimpan. Semua metrik klasifikasi dihitung pada split pengujian (testing) held-out sebanyak 995 gambar dari kelas GTSRB yang dipilih.
 
-## 1. Evaluated Models
+## 1. Model yang Dievaluasi
 
-| Experiment | Architecture | Scenario | Model File |
+| Eksperimen | Arsitektur | Skenario | File Model |
 |---|---|---|---|
 | E1 | Custom CNN | Original | `custom_cnn_original.keras` |
 | E2 | Custom CNN | Augmented | `custom_cnn_augmented.keras` |
 | E3 | MobileNetV2 | Original | `mobilenetv2_original.keras` |
 | E4 | MobileNetV2 | Augmented | `mobilenetv2_augmented.keras` |
 
-The models are loaded from `notebooks/backend/models/` by the backend model registry. No retraining is performed.
+Model dimuat dari `notebooks/backend/models/` oleh model registry backend. Tidak ada pelatihan ulang yang dilakukan.
 
-## 2. Metric Definitions
+## 2. Definisi Metrik
 
-- **Accuracy**: correctly classified images divided by 995 test images.
-- **Precision**: macro-averaged precision over the three classes.
-- **Recall**: macro-averaged recall over the three classes.
-- **F1-score**: macro-averaged harmonic mean of precision and recall.
+- **Accuracy**: jumlah gambar yang diklasifikasikan dengan benar dibagi 995 gambar test.
+- **Precision**: rata-rata makro precision untuk ketiga kelas.
+- **Recall**: rata-rata makro recall untuk ketiga kelas.
+- **F1-score**: rata-rata makro harmonic mean dari precision dan recall.
 
-Values are shown to two decimal places; the unrounded values are kept in `results/model_evaluation.csv` and the frontend evaluation data.
+Nilai ditampilkan hingga dua angka desimal; nilai unrounded disimpan di `results/model_evaluation.csv` dan data evaluasi frontend.
 
-## 3. Performance Comparison
+## 3. Perbandingan Performa
 
 | Model | Accuracy | Precision | Recall | F1-Score |
 |---|---:|---:|---:|---:|
@@ -31,15 +31,15 @@ Values are shown to two decimal places; the unrounded values are kept in `result
 | MobileNetV2 Original | 97.29% | 97.32% | 97.32% | 97.32% |
 | MobileNetV2 Augmented | 97.39% | 97.46% | 97.41% | 97.42% |
 
-Custom CNN Original has the highest test accuracy among the four experiments. The two Custom CNN models outperform both MobileNetV2 models on this three-class test split. Augmentation slightly reduced Custom CNN accuracy, while it slightly improved MobileNetV2 accuracy.
+Custom CNN Original memiliki accuracy test tertinggi di antara keempat eksperimen. Kedua model Custom CNN mengungguli kedua model MobileNetV2 pada split test tiga kelas ini. Augmentasi sedikit menurunkan accuracy Custom CNN, tetapi sedikit meningkatkan accuracy MobileNetV2.
 
-## 4. Confusion Matrices
+## 4. Confusion Matrix
 
-Rows represent the actual class; columns represent the predicted class.
+Baris menunjukkan kelas aktual; kolom menunjukkan kelas yang diprediksi.
 
 ### Custom CNN Original
 
-| Actual \ Predicted | Speed Limit 30 | Speed Limit 50 | Yield |
+| Aktual \ Prediksi | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|
 | Speed Limit 30 | 332 | 1 | 0 |
 | Speed Limit 50 | 0 | 338 | 0 |
@@ -47,7 +47,7 @@ Rows represent the actual class; columns represent the predicted class.
 
 ### Custom CNN Augmented
 
-| Actual \ Predicted | Speed Limit 30 | Speed Limit 50 | Yield |
+| Aktual \ Prediksi | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|
 | Speed Limit 30 | 332 | 1 | 0 |
 | Speed Limit 50 | 1 | 337 | 0 |
@@ -55,7 +55,7 @@ Rows represent the actual class; columns represent the predicted class.
 
 ### MobileNetV2 Original
 
-| Actual \ Predicted | Speed Limit 30 | Speed Limit 50 | Yield |
+| Aktual \ Prediksi | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|
 | Speed Limit 30 | 319 | 14 | 0 |
 | Speed Limit 50 | 13 | 325 | 0 |
@@ -63,71 +63,71 @@ Rows represent the actual class; columns represent the predicted class.
 
 ### MobileNetV2 Augmented
 
-| Actual \ Predicted | Speed Limit 30 | Speed Limit 50 | Yield |
+| Aktual \ Prediksi | Speed Limit 30 | Speed Limit 50 | Yield |
 |---|---:|---:|---:|
 | Speed Limit 30 | 314 | 19 | 0 |
 | Speed Limit 50 | 7 | 331 | 0 |
 | Yield | 0 | 0 | 324 |
 
-## 5. Interpretation
+## 5. Analisis dan Interpretasi
 
-- **Yield is classified perfectly by all four models** on the test split: all 324 Yield images are correct.
-- **Errors are concentrated between the two speed-limit classes.** Speed Limit 30 and Speed Limit 50 are visually similar, especially at the 96 × 96 input resolution.
-- **Custom CNN Original** makes only one error: one Speed Limit 30 image is predicted as Speed Limit 50.
-- **Custom CNN Augmented** makes two errors: one Speed Limit 30 → Speed Limit 50 and one Speed Limit 50 → Speed Limit 30. The augmented model therefore loses 0.10 percentage points of accuracy compared with the original Custom CNN on this split.
-- **MobileNetV2 Original** makes 27 errors, almost evenly split between the two speed-limit classes.
-- **MobileNetV2 Augmented** makes 26 errors and improves accuracy by about 0.10 percentage points over MobileNetV2 Original, but its errors are more asymmetric: 19 Speed Limit 30 images are predicted as Speed Limit 50, while 7 Speed Limit 50 images are predicted as Speed Limit 30.
-- The lower MobileNetV2 performance is consistent with using a frozen ImageNet-pretrained base and a small classification head on a three-class, 96 × 96 traffic-sign dataset; the Custom CNN is trained end-to-end on the target domain.
+- **Yield diklasifikasikan dengan sempurna oleh keempat model** pada split test: seluruh 324 gambar Yield benar.
+- **Kesalahan terkonsentrasi antara kedua kelas batas kecepatan.** Speed Limit 30 dan Speed Limit 50 secara visual mirip, terutama pada resolusi input 96 × 96.
+- **Custom CNN Original** hanya membuat satu kesalahan: satu gambar Speed Limit 30 diprediksi sebagai Speed Limit 50.
+- **Custom CNN Augmented** membuat dua kesalahan: satu Speed Limit 30 → Speed Limit 50 dan satu Speed Limit 50 → Speed Limit 30. Karena itu, model augmented kehilangan 0.10 poin persentase accuracy dibandingkan Custom CNN Original pada split ini.
+- **MobileNetV2 Original** membuat 27 kesalahan, hampir merata antara kedua kelas batas kecepatan.
+- **MobileNetV2 Augmented** membuat 26 kesalahan dan meningkatkan accuracy sekitar 0.10 poin persentase dibandingkan MobileNetV2 Original, tetapi kesalahannya lebih tidak simetris: 19 gambar Speed Limit 30 diprediksi sebagai Speed Limit 50, sedangkan 7 gambar Speed Limit 50 diprediksi sebagai Speed Limit 30.
+- Performa MobileNetV2 yang lebih rendah konsisten dengan penggunaan basis ImageNet pretrained yang dibekukan dan head klasifikasi kecil pada dataset rambu lalu lintas tiga kelas berukuran 96 × 96; Custom CNN dilatih end-to-end pada domain target.
 
-## 6. OOD Evaluation Artifacts
+## 6. Artefak Evaluasi OOD
 
-Two OOD evaluation JSON files are available:
+Tersedia dua file JSON evaluasi OOD:
 
-| Model | Internal Test Known | Known Recognized | Known Rejected | FRR | Accepted Known Accuracy | External Known Recognized | External Known Accuracy | External Unknown Rejected |
+| Model | Known Test Internal | Known Dikenali | Known Ditolak | FRR | Accuracy Known Diterima | Known Eksternal Dikenali | Accuracy Known Eksternal | Unknown Eksternal Ditolak |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Custom CNN Original | 995 | 954 | 41 | 4.12% | 99.90% | 4/4 | 75.00% | 2/2 |
 | Custom CNN Augmented | 995 | 957 | 38 | 3.82% | 99.90% | 4/4 | 100.00% | 1/2 |
 
-Source files:
+Sumber file:
 
 - `results/ood_evaluation.json` — Custom CNN Original.
 - `results/ood_evaluation_custom_cnn_augmented.json` — Custom CNN Augmented.
-- `results/ood_external_predictions.csv` and `results/ood_external_predictions_custom_cnn_augmented.csv` — per-image external predictions.
+- `results/ood_external_predictions.csv` dan `results/ood_external_predictions_custom_cnn_augmented.csv` — prediksi per gambar untuk data eksternal.
 
-The external test set contains only six images (four known signs and two unknown objects), so its metrics are illustrative rather than statistically robust. OOD calibration files exist for both MobileNetV2 models, but no separate MobileNetV2 OOD evaluation JSON is present in the repository.
+Data test eksternal hanya berisi enam gambar (empat rambu yang dikenal dan dua objek tak dikenal), sehingga metriknya bersifat ilustratif dan bukan tolok ukur yang kuat secara statistik. File kalibrasi OOD tersedia untuk kedua model MobileNetV2, tetapi belum ada file JSON evaluasi OOD MobileNetV2 terpisah di repositori.
 
-## 7. Artifact Reconciliation
+## 7. Rekonsiliasi Artefak
 
-The actual re-evaluation of the four saved `.keras` files on `dataset/processed/test.csv` produced:
+Evaluasi ulang aktual dari keempat file `.keras` yang tersimpan pada `dataset/processed/test.csv` menghasilkan:
 
 ```text
 Custom CNN Original   : 99.899497%
 Custom CNN Augmented  : 99.798995%
 MobileNetV2 Original  : 97.286432%
-MobileNetV2 Augmented : 97.386935%
+MobileNetV2 Augmented : 97.386934%
 ```
 
-These values also match the training-notebook outputs in `notebooks/src/03_custom_cnn.ipynb` and `notebooks/src/04_mobilenetv2.ipynb`.
+Nilai-nilai ini juga cocok dengan output notebook pelatihan di `notebooks/src/03_custom_cnn.ipynb` dan `notebooks/src/04_mobilenetv2.ipynb`.
 
-Runtime sources are synchronized to these actual values:
+Sumber runtime disinkronkan dengan nilai aktual tersebut:
 
 - `results/model_evaluation.csv`
 - `notebooks/backend/app/model_registry.py`
 - `notebooks/frontend/src/data/evaluation.ts`
 - `README.md`
 
-Legacy artifacts that still contain older values (`99.60%`, `100.00%`, `97.59%`, `97.39%`) and older confusion matrices:
+Artefak lama yang masih berisi nilai lama (`99.60%`, `100.00%`, `97.59%`, `97.39%`) dan confusion matrix lama:
 
 - `notebooks/src/05_model_evaluation.ipynb`
 - `results/01_data_exploration.html`
 
-Those legacy notebook/HTML artifacts were left unchanged to preserve the experiment history and are not used by the application runtime. Any future report should use the actual values in the table above.
+Notebook/HTML lama tersebut dibiarkan tidak diubah untuk mempertahankan riwayat eksperimen dan tidak digunakan oleh runtime aplikasi. Laporan di masa depan harus menggunakan nilai aktual pada tabel di atas.
 
-## 8. Evaluation Limitations
+## 8. Keterbatasan Evaluasi
 
-- Evaluation uses one stratified hold-out split; no k-fold cross-validation or repeated-seed evaluation is available.
-- The task covers only three of the 43 GTSRB classes.
-- Internal test images come from the same GTSRB domain as the training data.
-- The external test set is very small (six images), so external accuracy and unknown-detection rates should not be treated as generalizable benchmarks.
-- The reported metrics are point estimates; no confidence intervals or statistical significance tests are included.
-- OOD evaluation is available only for the two Custom CNN calibrations in the current results directory.
+- Evaluasi menggunakan satu stratified split hold-out; tidak tersedia k-fold cross-validation atau evaluasi dengan seed berulang.
+- Tugas ini hanya mencakup tiga dari 43 kelas GTSRB.
+- Gambar test internal berasal dari domain GTSRB yang sama dengan data pelatihan.
+- Data test eksternal sangat kecil (enam gambar), sehingga akurasi eksternal dan tingkat deteksi unknown tidak boleh dianggap sebagai benchmark yang dapat digeneralisasi.
+- Metrik yang dilaporkan adalah estimasi titik; tidak ada interval kepercayaan atau uji signifikansi statistik yang disertakan.
+- Evaluasi OOD hanya tersedia untuk kedua kalibrasi Custom CNN pada direktori hasil saat ini.
