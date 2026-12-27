@@ -1,0 +1,315 @@
+{
+  "generated_at": "2026-12-26T03:48:04.694331+00:00",
+  "model_file": "custom_cnn_original.keras",
+  "calibration_file": "ood_calibration_custom_cnn_original.json",
+  "feature_layer": "max_pooling2d_11",
+  "feature_pooling": "global_max",
+  "feature_dim": 128,
+  "distance_thresholds": {
+    "Speed Limit 30 km/h": 51.03897705078124,
+    "Speed Limit 50 km/h": 54.96765213012691,
+    "Yield": 38.58281002044678
+  },
+  "distance_threshold_percentile": 95.0,
+  "confidence_threshold": 70.0,
+  "margin_threshold": 10.0,
+  "calibration_validation": {
+    "train_csv": "dataset/processed/train.csv",
+    "validation_csv": "dataset/processed/validation.csv",
+    "train_images": 4641,
+    "validation_images": 994,
+    "validation_raw_accuracy": 0.998994,
+    "validation_confidence_percentiles": {
+      "0": 64.9623,
+      "0.5": 97.3627,
+      "1": 99.6562,
+      "5": 99.9999,
+      "50": 100.0,
+      "100": 100.0
+    },
+    "validation_margin_percentiles": {
+      "0": 29.9247,
+      "0.5": 94.7271,
+      "1": 99.3124,
+      "5": 99.9997,
+      "50": 100.0,
+      "100": 100.0
+    },
+    "validation_min_confidence_correct": 64.9623,
+    "validation_min_margin_correct": 29.9247,
+    "validation_accepted": 942,
+    "validation_rejected": 52,
+    "validation_frr": 0.052314,
+    "validation_known_classification_accuracy_on_accepted": 0.998938,
+    "per_class_distance_distribution": {
+      "Speed Limit 30 km/h": {
+        "train_count": 1554,
+        "validation_count": 333,
+        "train_distance_mean": 27.5301,
+        "train_distance_std": 12.4104,
+        "validation_distance_mean": 27.8553,
+        "validation_distance_std": 12.6371,
+        "validation_distance_percentiles": {
+          "50": 24.7986,
+          "90": 43.1159,
+          "95": 51.039,
+          "97.5": 63.1659,
+          "99": 70.1355,
+          "100": 87.7367
+        },
+        "distance_threshold": 51.039
+      },
+      "Speed Limit 50 km/h": {
+        "train_count": 1575,
+        "validation_count": 337,
+        "train_distance_mean": 28.1353,
+        "train_distance_std": 14.2448,
+        "validation_distance_mean": 28.7347,
+        "validation_distance_std": 16.1478,
+        "validation_distance_percentiles": {
+          "50": 23.6998,
+          "90": 47.6799,
+          "95": 54.9677,
+          "97.5": 78.4311,
+          "99": 89.8133,
+          "100": 104.1466
+        },
+        "distance_threshold": 54.9677
+      },
+      "Yield": {
+        "train_count": 1512,
+        "validation_count": 324,
+        "train_distance_mean": 23.0221,
+        "train_distance_std": 8.973,
+        "validation_distance_mean": 23.2833,
+        "validation_distance_std": 8.92,
+        "validation_distance_percentiles": {
+          "50": 21.2004,
+          "90": 36.6778,
+          "95": 38.5828,
+          "97.5": 40.4908,
+          "99": 48.0582,
+          "100": 73.4866
+        },
+        "distance_threshold": 38.5828
+      }
+    },
+    "notes": [
+      "Centroid dihitung dari split training; threshold jarak dari persentil distribusi jarak fitur split validasi.",
+      "Split test internal dan folder external_test tidak dipakai untuk kalibrasi.",
+      "Distribusi confidence/margin data validasi sangat jenuh (mendekati 100%), sehingga threshold confidence mempertahankan nilai operasional yang dikonfigurasi dan margin memakai batas bawah konservatif."
+    ]
+  },
+  "evaluation": {
+    "internal_test_known": {
+      "total": 995,
+      "known_total": 995,
+      "unknown_total": 0,
+      "known_recognized": 954,
+      "known_rejected": 41,
+      "unknown_rejected": 0,
+      "unknown_accepted": 0,
+      "known_classification_accuracy": 0.9989949748743718,
+      "accepted_known_classification_accuracy": 0.9989517819706499,
+      "unknown_detection_accuracy": null,
+      "binary_accuracy": 0.9587939698492463,
+      "precision_unknown": 0.0,
+      "recall_unknown": null,
+      "f1_unknown": null,
+      "false_acceptance_rate": null,
+      "false_rejection_rate": 0.04120603015075377,
+      "confusion_matrix": {
+        "actual_known": {
+          "recognized": 954,
+          "rejected": 41
+        },
+        "actual_unknown": {
+          "recognized": 0,
+          "rejected": 0
+        }
+      },
+      "definitions": {
+        "false_acceptance_rate": "actual UNKNOWN accepted as RECOGNIZED / actual UNKNOWN",
+        "false_rejection_rate": "actual KNOWN rejected as UNKNOWN / actual KNOWN",
+        "precision_unknown": "TP / (TP + FP), positive class = UNKNOWN",
+        "recall_unknown": "TP / (TP + FN), positive class = UNKNOWN"
+      }
+    },
+    "external_test": {
+      "metrics": {
+        "total": 6,
+        "known_total": 4,
+        "unknown_total": 2,
+        "known_recognized": 4,
+        "known_rejected": 0,
+        "unknown_rejected": 2,
+        "unknown_accepted": 0,
+        "known_classification_accuracy": 0.75,
+        "accepted_known_classification_accuracy": 0.75,
+        "unknown_detection_accuracy": 1.0,
+        "binary_accuracy": 1.0,
+        "precision_unknown": 1.0,
+        "recall_unknown": 1.0,
+        "f1_unknown": 1.0,
+        "false_acceptance_rate": 0.0,
+        "false_rejection_rate": 0.0,
+        "confusion_matrix": {
+          "actual_known": {
+            "recognized": 4,
+            "rejected": 0
+          },
+          "actual_unknown": {
+            "recognized": 0,
+            "rejected": 2
+          }
+        },
+        "definitions": {
+          "false_acceptance_rate": "actual UNKNOWN accepted as RECOGNIZED / actual UNKNOWN",
+          "false_rejection_rate": "actual KNOWN rejected as UNKNOWN / actual KNOWN",
+          "precision_unknown": "TP / (TP + FP), positive class = UNKNOWN",
+          "recall_unknown": "TP / (TP + FN), positive class = UNKNOWN"
+        }
+      },
+      "per_image": [
+        {
+          "path": "external_test\\speed_limit_30\\contoh.png",
+          "folder": "speed_limit_30",
+          "actual_known": true,
+          "true_index": 0,
+          "predicted_index": 0,
+          "recognized": true,
+          "status": "RECOGNIZED",
+          "predicted_class": "Speed Limit 30 km/h",
+          "true_class": "Speed Limit 30 km/h",
+          "confidence": 100.0,
+          "probability_margin": 100.0,
+          "feature_distance": 41.4686,
+          "feature_distance_threshold": 51.039,
+          "rejection_reason": null
+        },
+        {
+          "path": "external_test\\speed_limit_30\\tes1.jpeg",
+          "folder": "speed_limit_30",
+          "actual_known": true,
+          "true_index": 0,
+          "predicted_index": 0,
+          "recognized": true,
+          "status": "RECOGNIZED",
+          "predicted_class": "Speed Limit 30 km/h",
+          "true_class": "Speed Limit 30 km/h",
+          "confidence": 100.0,
+          "probability_margin": 100.0,
+          "feature_distance": 39.8036,
+          "feature_distance_threshold": 51.039,
+          "rejection_reason": null
+        },
+        {
+          "path": "external_test\\speed_limit_50\\contoh.jpeg",
+          "folder": "speed_limit_50",
+          "actual_known": true,
+          "true_index": 1,
+          "predicted_index": 0,
+          "recognized": true,
+          "status": "RECOGNIZED",
+          "predicted_class": "Speed Limit 30 km/h",
+          "true_class": "Speed Limit 50 km/h",
+          "confidence": 99.92,
+          "probability_margin": 99.85,
+          "feature_distance": 34.8393,
+          "feature_distance_threshold": 51.039,
+          "rejection_reason": null
+        },
+        {
+          "path": "external_test\\unknown\\contoh2.jpg",
+          "folder": "unknown",
+          "actual_known": false,
+          "true_index": null,
+          "predicted_index": 1,
+          "recognized": false,
+          "status": "UNKNOWN",
+          "predicted_class": "Speed Limit 50 km/h",
+          "true_class": "UNKNOWN",
+          "confidence": 100.0,
+          "probability_margin": 100.0,
+          "feature_distance": 72.8995,
+          "feature_distance_threshold": 54.9677,
+          "rejection_reason": "Feature distance exceeds threshold"
+        },
+        {
+          "path": "external_test\\unknown\\stop.jpg",
+          "folder": "unknown",
+          "actual_known": false,
+          "true_index": null,
+          "predicted_index": 2,
+          "recognized": false,
+          "status": "UNKNOWN",
+          "predicted_class": "Yield",
+          "true_class": "UNKNOWN",
+          "confidence": 100.0,
+          "probability_margin": 100.0,
+          "feature_distance": 55.3371,
+          "feature_distance_threshold": 38.5828,
+          "rejection_reason": "Feature distance exceeds threshold"
+        },
+        {
+          "path": "external_test\\yield\\contoh.jpeg",
+          "folder": "yield",
+          "actual_known": true,
+          "true_index": 2,
+          "predicted_index": 2,
+          "recognized": true,
+          "status": "RECOGNIZED",
+          "predicted_class": "Yield",
+          "true_class": "Yield",
+          "confidence": 100.0,
+          "probability_margin": 100.0,
+          "feature_distance": 28.8686,
+          "feature_distance_threshold": 38.5828,
+          "rejection_reason": null
+        }
+      ]
+    },
+    "combined_known_and_external_unknown": {
+      "total": 1001,
+      "known_total": 999,
+      "unknown_total": 2,
+      "known_recognized": 958,
+      "known_rejected": 41,
+      "unknown_rejected": 2,
+      "unknown_accepted": 0,
+      "known_classification_accuracy": 0.997997997997998,
+      "accepted_known_classification_accuracy": 0.9979123173277662,
+      "unknown_detection_accuracy": 1.0,
+      "binary_accuracy": 0.9590409590409591,
+      "precision_unknown": 0.046511627906976744,
+      "recall_unknown": 1.0,
+      "f1_unknown": 0.08888888888888888,
+      "false_acceptance_rate": 0.0,
+      "false_rejection_rate": 0.04104104104104104,
+      "confusion_matrix": {
+        "actual_known": {
+          "recognized": 958,
+          "rejected": 41
+        },
+        "actual_unknown": {
+          "recognized": 0,
+          "rejected": 2
+        }
+      },
+      "definitions": {
+        "false_acceptance_rate": "actual UNKNOWN accepted as RECOGNIZED / actual UNKNOWN",
+        "false_rejection_rate": "actual KNOWN rejected as UNKNOWN / actual KNOWN",
+        "precision_unknown": "TP / (TP + FP), positive class = UNKNOWN",
+        "recall_unknown": "TP / (TP + FN), positive class = UNKNOWN"
+      }
+    }
+  },
+  "limitations": [
+    "Folder external_test hanya memiliki 6 gambar (4 known, 2 unknown), sehingga precision/recall/F1 unknown sangat sensitif terhadap sampel kecil.",
+    "Satu gambar unknown adalah rambu 80 km/h (near-OOD) dan satu lagi foto kuda (far-OOD); belum mencakup variasi ban, ruangan, kendaraan, dan benda lain yang lebih luas.",
+    "Threshold jarak fitur mengikuti persentil 95 distribusi validasi sehingga sekitar 5% data known validasi ikut ditolak (FRR internal).",
+    "Model sangat overconfident pada sebagian input OOD (confidence dan margin mendekati 100%), sehingga feature-space distance menjadi indikator utama penolakan.",
+    "Distribusi confidence/margin validasi jenuh mendekati 100%; threshold confidence mempertahankan nilai operasional 70% dan margin memakai batas bawah konservatif 10 poin persentase.",
+    "Hasil OOD detection bersifat probabilistik dan tidak menjamin deteksi sempurna pada semua kondisi gambar."
+  ]
+}

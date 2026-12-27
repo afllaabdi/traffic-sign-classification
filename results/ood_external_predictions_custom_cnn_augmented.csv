@@ -1,0 +1,7 @@
+path,folder,actual_known,true_class,predicted_class,status,confidence,probability_margin,feature_distance,feature_distance_threshold,rejection_reason
+external_test\speed_limit_30\contoh.png,speed_limit_30,True,Speed Limit 30 km/h,Speed Limit 30 km/h,RECOGNIZED,100.0,100.0,69.7217,75.1579,
+external_test\speed_limit_30\tes1.jpeg,speed_limit_30,True,Speed Limit 30 km/h,Speed Limit 30 km/h,RECOGNIZED,83.62,67.51,56.2022,75.1579,
+external_test\speed_limit_50\contoh.jpeg,speed_limit_50,True,Speed Limit 50 km/h,Speed Limit 50 km/h,RECOGNIZED,99.91,99.82,56.0849,97.9854,
+external_test\unknown\contoh2.jpg,unknown,False,UNKNOWN,Speed Limit 50 km/h,RECOGNIZED,99.91,99.82,84.0568,97.9854,
+external_test\unknown\stop.jpg,unknown,False,UNKNOWN,Speed Limit 30 km/h,UNKNOWN,44.95,17.25,48.1739,75.1579,Confidence below threshold
+external_test\yield\contoh.jpeg,yield,True,Yield,Yield,RECOGNIZED,100.0,100.0,31.797,53.6188,

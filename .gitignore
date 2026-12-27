@@ -1,25 +1,31 @@
-# Python environment
-.venv/
-venv/
+# Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Local dataset and derived manifests (regenerate locally)
+/dataset/
+
+# Local duplicate of the canonical notebooks/backend/models/ directory
+/models/
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Dataset
-dataset/
-
-# Trained models
-models/
-*.keras
-*.h5
-*.pkl
-
-# Temporary files
+# OS / editor
 .DS_Store
 Thumbs.db
-
-# Environment variables
-.env
-.env.*
